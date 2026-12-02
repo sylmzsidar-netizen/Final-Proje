@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Artır — wireframe prototip</title>
+  <style>
+    :root {
+      --canvas: #EEF1F4;
+      --ink: #1C2430;
+      --muted: #5A6570;
+      --live: #0D7A6F;
+      --bid: #B8860B;
+      --ending: #C45C26;
+      --line: #D0D5DB;
+      --soft: #F7F8FA;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      background: #cfd5dc;
+      color: var(--ink);
+      padding: 24px;
+    }
+    h1 { font-size: 1.25rem; margin: 0 0 8px; }
+    .meta { color: var(--muted); font-size: 0.9rem; margin-bottom: 24px; }
+    .board {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 20px;
+    }
+    .phone {
+      background: var(--canvas);
+      border: 2px solid var(--ink);
+      border-radius: 18px;
+      min-height: 420px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .phone h2 { font-size: 0.95rem; margin: 0; }
+    .mark {
+      width: 56px; height: 56px; border: 3px solid var(--ink);
+      display: grid; place-items: center; font-weight: 700;
+    }
+    .hero { text-align: center; margin-top: 40px; }
+    .tag { color: var(--muted); font-size: 0.8rem; }
+    .btn {
+      background: var(--ink); color: #fff; border: 0;
+      min-height: 48px; padding: 12px; font-weight: 600; width: 100%;
+    }
+    .btn.live { background: var(--live); }
+    .chip {
+      display: inline-block; border: 1px solid var(--ink);
+      padding: 10px 12px; min-height: 48px; margin: 2px; font-size: 0.8rem;
+    }
+    .row {
+      border-left: 4px solid var(--live);
+      background: var(--soft);
+      padding: 10px;
+      min-height: 48px;
+    }
+    .row.ending { border-left-color: var(--ending); }
+    .price { color: var(--bid); font-weight: 700; font-size: 1.4rem; }
+    .timer { font-size: 1.1rem; font-weight: 700; }
+    .tabs {
+      margin-top: auto; display: grid; grid-template-columns: repeat(4, 1fr);
+      gap: 4px; border-top: 1px solid var(--line); padding-top: 8px; font-size: 0.7rem; text-align: center;
+    }
+    .flow { margin-top: 28px; font-size: 0.9rem; }
+    code { background: #fff; padding: 2px 6px; }
+  </style>
+</head>
+<body>
+  <h1>Artır — düşük sadakat wireframe</h1>
+  <p class="meta">Hafta 2 · Instagram markası yok · Teklif ekranında süre + fiyat + CTA</p>
+
+  <div class="board">
+    <section class="phone" aria-label="Açılış">
+      <h2>1 · Açılış</h2>
+      <div class="hero">
+        <div class="mark" aria-hidden="true">A</div>
+        <div style="font-size:1.4rem;font-weight:700;margin-top:12px">Artır</div>
+        <p class="tag">Sıralı teklif. Güvenli sonuç.</p>
+      </div>
+      <button class="btn">Devam et</button>
+    </section>
+
+    <section class="phone" aria-label="Auth">
+      <h2>2 · OTP</h2>
+      <p class="tag">Telefon veya e-posta</p>
+      <div class="row">+90 5xx xxx xx xx</div>
+      <button class="btn">Kod gönder</button>
+      <p class="tag">Demo: 123456</p>
+    </section>
+
+    <section class="phone" aria-label="Keşfet">
+      <h2>3 · Keşfet</h2>
+      <div>
+        <span class="chip">Tümü</span>
+        <span class="chip">Bitiyor</span>
+        <span class="chip">Vintage</span>
+      </div>
+      <div class="row"><strong>Deri ceket</strong><br/><span class="tag">1.250 TL · 12:04</span></div>
+      <div class="row ending"><strong>Polaroid</strong><br/><span class="tag">480 TL · 00:01:52</span></div>
+      <div class="tabs"><span>Keşfet</span><span>Oluştur</span><span>Teklif</span><span>Profil</span></div>
+    </section>
+
+    <section class="phone" aria-label="Detay">
+      <h2>4 · Detay + teklif</h2>
+      <div style="height:100px;border:1px dashed var(--ink);display:grid;place-items:center" class="tag">Foto</div>
+      <div class="timer">00:01:48</div>
+      <div class="price">1.250 TL</div>
+      <p class="tag">Min artış 25 TL · Teklif geri alınamaz</p>
+      <button class="btn live">+25 TL teklif</button>
+      <button class="btn">Serbest tutar</button>
+    </section>
+
+    <section class="phone" aria-label="Oluştur">
+      <h2>5 · Oluştur</h2>
+      <div class="row">📷 Kamera / galeri</div>
+      <div class="row">Başlık</div>
+      <div class="row">Başlangıç fiyatı</div>
+      <div class="row">Süre (dk)</div>
+      <button class="btn">Yayınla</button>
+    </section>
+
+    <section class="phone" aria-label="Profil">
+      <h2>6 · Profil</h2>
+      <div class="row">Güven: 100</div>
+      <div class="row">Bekleyen offline teklif: 0</div>
+      <div class="row">Instagram bağla (yakında)</div>
+      <button class="btn">Çıkış</button>
+    </section>
+  </div>
+
+  <p class="flow">
+    Akış: <code>Açılış → OTP → Rol → Keşfet ⇄ Oluştur ⇄ Tekliflerim ⇄ Profil</code>
+    · Detay: <code>auction/[id]</code>
+  </p>
+</body>
+</html>
