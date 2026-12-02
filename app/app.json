@@ -1,0 +1,47 @@
+{
+  "expo": {
+    "name": "Artır",
+    "slug": "artir",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "scheme": "artir",
+    "newArchEnabled": true,
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.sidaryilmaz.artir",
+      "infoPlist": {
+        "NSCameraUsageDescription": "Müzayede ilan fotoğrafı eklemek için kamera kullanılır.",
+        "NSPhotoLibraryUsageDescription": "Müzayede ilan fotoğrafı seçmek için galeri kullanılır."
+      }
+    },
+    "android": {
+      "package": "com.sidaryilmaz.artir",
+      "adaptiveIcon": {
+        "backgroundColor": "#EEF1F4",
+        "foregroundImage": "./assets/icon.png"
+      },
+      "permissions": ["CAMERA", "READ_MEDIA_IMAGES"]
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "bundler": "metro"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      "expo-sqlite",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "İlan fotoğrafı seçmek için galeri erişimi gerekir.",
+          "cameraPermission": "İlan fotoğrafı çekmek için kamera erişimi gerekir."
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}
