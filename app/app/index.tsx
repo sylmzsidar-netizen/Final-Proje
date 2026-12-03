@@ -7,8 +7,8 @@ import { colors, radii, spacing, touch } from '../src/theme';
 
 const FEATURES = [
   { title: 'Sıralı teklif', body: 'Geri alınamaz, sunucu damgalı' },
-  { title: 'Instagram vitrin', body: 'Duyuru orada; teklif burada' },
-  { title: 'Anti-sniping', body: 'Son 2 dk → süre uzar' },
+  { title: 'Instagram vitrini', body: 'Duyuru orada; teklif burada' },
+  { title: 'Son dakika koruması', body: 'Son 2 dk → süre uzar' },
 ] as const;
 
 export default function SplashGate() {
@@ -82,7 +82,7 @@ export default function SplashGate() {
           onPress={() => router.replace(loggedIn ? '/(tabs)' : '/auth')}
         />
         <AppText variant="caption" style={styles.hint}>
-          {loggedIn ? 'Teklif geri alınamaz' : 'Demo doğrulama kodu: 123456'}
+          {loggedIn ? 'Teklif geri alınamaz' : 'E-posta ve şifre ile giriş'}
         </AppText>
       </View>
     </View>
