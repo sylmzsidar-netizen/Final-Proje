@@ -18,11 +18,12 @@
     },
     "android": {
       "package": "com.sidaryilmaz.artir",
+      "versionCode": 1,
       "adaptiveIcon": {
         "backgroundColor": "#EEF1F4",
         "foregroundImage": "./assets/icon.png"
       },
-      "permissions": ["CAMERA", "READ_MEDIA_IMAGES"]
+      "permissions": ["CAMERA", "READ_MEDIA_IMAGES", "INTERNET"]
     },
     "web": {
       "favicon": "./assets/favicon.png",

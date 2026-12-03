@@ -2,10 +2,13 @@ import { getDb, newId } from '../lib/db';
 import { isOnline } from '../lib/network';
 import type { Bid, BidView, PendingBid } from '../types';
 import { closeExpiredAuctions, getAuction } from './auctionsRepo';
+import { supabase } from '../lib/supabase';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const ANTI_SNIPE_WINDOW_MS = 2 * 60 * 1000;
 const ANTI_SNIPE_EXTEND_MS = 2 * 60 * 1000;
 const MAX_EXTENSIONS = 30;
+const PENDING_BIDS_STORAGE_KEY = 'artir_pending_bids';
 
 type BidRow = {
   id: string;
@@ -30,15 +33,19 @@ function mapBid(row: BidRow): Bid {
 }
 
 export async function listBids(auctionId: string): Promise<BidView[]> {
-  const db = await getDb();
-  const rows = await db.getAllAsync<BidRow & { bidder_name: string }>(
-    `SELECT b.*, u.full_name AS bidder_name
-     FROM bids b JOIN users u ON u.id = b.bidder_id
-     WHERE b.auction_id = ?
-     ORDER BY b.amount DESC, b.created_at ASC`,
-    [auctionId],
-  );
-  return rows.map((r) => ({ ...mapBid(r), bidderName: maskName(r.bidder_name) }));
+  const { data, error } = await supabase
+    .from('bids')
+    .select(`, profiles!inner (full_name)`)
+    .eq('auction_id', auctionId)
+    .order('amount', { ascending: false })
+    .order('created_at', { ascending: true });
+
+  if (error || !data) return [];
+
+  return (data as (BidRow & { profiles: { full_name: string } })[]).map((r) => ({
+    ...mapBid(r),
+    bidderName: r.profiles?.full_name ?? 'Kullanıcı',
+  }));
 }
 
 function maskName(name: string) {
@@ -75,14 +82,15 @@ async function placeBidOnline(
   source: 'app' | 'pending_flush',
 ): Promise<PlaceBidResult> {
   await closeExpiredAuctions();
-  const db = await getDb();
 
-  const existing = await db.getFirstAsync<BidRow>(
-    'SELECT * FROM bids WHERE idempotency_key = ?',
-    [input.idempotencyKey],
-  );
-  if (existing) {
-    return { ok: true, bid: mapBid(existing), extended: false };
+  const existing = await supabase
+    .from('bids')
+    .select('*')
+    .eq('idempotency_key', input.idempotencyKey)
+    .maybeSingle();
+
+  if (existing.data) {
+    return { ok: true, bid: mapBid(existing.data), extended: false };
   }
 
   const auction = await getAuction(input.auctionId);
@@ -99,8 +107,11 @@ async function placeBidOnline(
   }
 
   const minNext = auction.currentPrice + auction.minIncrement;
-  // İlk teklif başlangıç fiyatına eşit olabilir
-  const floor = auction.currentPrice === auction.startPrice && (await bidCount(auction.id)) === 0
+  const bidCount = await supabase
+    .from('bids')
+    .select('id', { count: 'exact', head: true })
+    .eq('auction_id', input.auctionId);
+  const floor = auction.currentPrice === auction.startPrice && (bidCount.count ?? 0) === 0
     ? auction.startPrice
     : minNext;
 
@@ -121,28 +132,31 @@ async function placeBidOnline(
   }
 
   const id = newId('bid');
-  await db.runAsync(
-    `INSERT INTO bids (id, auction_id, bidder_id, amount, source, idempotency_key, created_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?)`,
-    [id, input.auctionId, input.bidderId, input.amount, source, input.idempotencyKey, now],
-  );
-  await db.runAsync(
-    `UPDATE auctions SET current_price = ?, ends_at = ?, extension_count = ? WHERE id = ?`,
-    [input.amount, endsAt, extensionCount, input.auctionId],
-  );
+  const { data: inserted, error: insertError } = await supabase
+    .from('bids')
+    .insert({
+      id,
+      auction_id: input.auctionId,
+      bidder_id: input.bidderId,
+      amount: input.amount,
+      source,
+      idempotency_key: input.idempotencyKey,
+      created_at: now,
+    })
+    .select()
+    .single();
 
-  const bid = await db.getFirstAsync<BidRow>('SELECT * FROM bids WHERE id = ?', [id]);
-  if (!bid) return { ok: false, reason: 'Teklif kaydedilemedi.' };
-  return { ok: true, bid: mapBid(bid), extended, queued: false };
-}
+  if (insertError || !inserted) return { ok: false, reason: 'Teklif kaydedilemedi.' };
 
-async function bidCount(auctionId: string) {
-  const db = await getDb();
-  const row = await db.getFirstAsync<{ c: number }>(
-    'SELECT COUNT(*) as c FROM bids WHERE auction_id = ?',
-    [auctionId],
-  );
-  return row?.c ?? 0;
+  const { error: updateError } = await supabase
+    .from('auctions')
+    .update({ current_price: input.amount, ends_at: endsAt, extension_count: extensionCount })
+    .eq('id', input.auctionId);
+
+  if (updateError) return { ok: false, reason: 'Güncelleme başarısız.' };
+
+  const bid = mapBid(inserted as BidRow);
+  return { ok: true, bid, extended, queued: false };
 }
 
 export async function enqueuePendingBid(input: {
@@ -150,44 +164,46 @@ export async function enqueuePendingBid(input: {
   amount: number;
   idempotencyKey: string;
 }) {
-  const db = await getDb();
-  await db.runAsync(
-    `INSERT OR IGNORE INTO pending_bids (local_id, auction_id, amount, idempotency_key, created_at)
-     VALUES (?, ?, ?, ?, ?)`,
-    [newId('pb'), input.auctionId, input.amount, input.idempotencyKey, Date.now()],
+  const pending = await listPendingBidsLocally();
+  const newPending: PendingBid = {
+    localId: newId('pb'),
+    auctionId: input.auctionId,
+    amount: input.amount,
+    idempotencyKey: input.idempotencyKey,
+    createdAt: Date.now(),
+  };
+  await AsyncStorage.setItem(
+    PENDING_BIDS_STORAGE_KEY,
+    JSON.stringify([...pending, newPending]),
   );
 }
 
 export async function countPendingBids() {
-  const db = await getDb();
-  const row = await db.getFirstAsync<{ c: number }>('SELECT COUNT(*) as c FROM pending_bids');
-  return row?.c ?? 0;
+  const pending = await listPendingBidsLocally();
+  return pending.length;
 }
 
 export async function listPendingBids(): Promise<PendingBid[]> {
-  const db = await getDb();
-  const rows = await db.getAllAsync<{
-    local_id: string;
-    auction_id: string;
-    amount: number;
-    idempotency_key: string;
-    created_at: number;
-  }>('SELECT * FROM pending_bids ORDER BY created_at ASC');
-  return rows.map((r) => ({
-    localId: r.local_id,
-    auctionId: r.auction_id,
-    amount: r.amount,
-    idempotencyKey: r.idempotency_key,
-    createdAt: r.created_at,
-  }));
+  return listPendingBidsLocally();
+}
+
+async function listPendingBidsLocally(): Promise<PendingBid[]> {
+  try {
+    const raw = await AsyncStorage.getItem(PENDING_BIDS_STORAGE_KEY);
+    if (!raw) return [];
+    return JSON.parse(raw);
+  } catch {
+    return [];
+  }
 }
 
 export async function flushPendingBids(bidderId: string) {
   if (!(await isOnline())) return { flushed: 0, failed: 0 };
-  const pending = await listPendingBids();
+  const pending = await listPendingBidsLocally();
   let flushed = 0;
   let failed = 0;
-  const db = await getDb();
+
+  const remaining: PendingBid[] = [];
 
   for (const p of pending) {
     const result = await placeBidOnline(
@@ -200,32 +216,44 @@ export async function flushPendingBids(bidderId: string) {
       'pending_flush',
     );
     if (result.ok) {
-      await db.runAsync('DELETE FROM pending_bids WHERE local_id = ?', [p.localId]);
       flushed += 1;
     } else {
       failed += 1;
+      remaining.push(p);
     }
   }
+
+  await AsyncStorage.setItem(PENDING_BIDS_STORAGE_KEY, JSON.stringify(remaining));
   return { flushed, failed };
 }
 
 export async function listMyBids(bidderId: string) {
   await closeExpiredAuctions();
-  const db = await getDb();
-  return db.getAllAsync<{
-    bid_id: string;
-    amount: number;
-    created_at: number;
-    auction_id: string;
-    title: string;
-    status: string;
-    current_price: number;
-    ends_at: number;
-  }>(
-    `SELECT b.id AS bid_id, b.amount, b.created_at, a.id AS auction_id, a.title, a.status, a.current_price, a.ends_at
-     FROM bids b JOIN auctions a ON a.id = b.auction_id
-     WHERE b.bidder_id = ?
-     ORDER BY b.created_at DESC`,
-    [bidderId],
-  );
+  const { data, error } = await supabase
+    .from('bids')
+    .select(`
+      *,
+      auctions (
+        id,
+        title,
+        status,
+        current_price,
+        ends_at
+      )
+    `)
+    .eq('bidder_id', bidderId)
+    .order('created_at', { ascending: false });
+
+  if (error || !data) return [];
+
+  return (data as any[]).map((r) => ({
+    bid_id: r.id,
+    amount: r.amount,
+    created_at: r.created_at,
+    auction_id: r.auction_id,
+    title: r.auctions?.title ?? 'Müzayede',
+    status: r.auctions?.status ?? 'unknown',
+    current_price: r.auctions?.current_price ?? 0,
+    ends_at: r.auctions?.ends_at ?? 0,
+  }));
 }

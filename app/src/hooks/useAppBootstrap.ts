@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
-import { getDb } from '../lib/db';
-import { getSession } from '../lib/session';
+import { supabase } from '../lib/supabase';
 import { getUserById, needsOnboarding } from '../repository/usersRepo';
 import type { Session, User } from '../types';
 
@@ -12,14 +11,16 @@ export function useAppBootstrap() {
 
   useEffect(() => {
     let alive = true;
-    (async () => {
+
+    const init = async () => {
       try {
-        await getDb();
-        const s = await getSession();
+        const { data } = await supabase.auth.getSession();
         let u: User | null = null;
-        if (s.userId) u = await getUserById(s.userId);
+        if (data.session?.user) {
+          u = await getUserById(data.session.user.id);
+        }
         if (!alive) return;
-        setSession(s);
+        setSession({ userId: data.session?.user.id ?? null, pendingContact: null });
         setUser(u);
         setReady(true);
       } catch (e) {
@@ -27,9 +28,24 @@ export function useAppBootstrap() {
         setError(e instanceof Error ? e.message : 'Başlatılamadı');
         setReady(true);
       }
-    })();
+    };
+
+    init();
+
+    // Supabase auth state changesını dinle
+    const { data: authListener } = supabase.auth.onAuthStateChange(async (event, sess) => {
+      if (!alive) return;
+      let u: User | null = null;
+      if (sess?.user) {
+        u = await getUserById(sess.user.id);
+      }
+      setSession({ userId: sess?.user.id ?? null, pendingContact: null });
+      setUser(u);
+    });
+
     return () => {
       alive = false;
+      authListener.subscription.unsubscribe();
     };
   }, []);
 

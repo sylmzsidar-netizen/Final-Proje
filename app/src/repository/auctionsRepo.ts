@@ -1,12 +1,13 @@
 import { defaultMinIncrement } from '../lib/money';
-import { getDb, newId } from '../lib/db';
+import { newId } from '../lib/db';
+import { supabase } from '../lib/supabase';
 import type { Auction, AuctionCategory, AuctionStatus, AuctionWithSeller } from '../types';
 
 type AuctionRow = {
   id: string;
   seller_id: string;
   title: string;
-  category: AuctionCategory;
+  category: string;
   condition_note: string | null;
   description: string | null;
   start_price: number;
@@ -16,7 +17,7 @@ type AuctionRow = {
   starts_at: number;
   ends_at: number;
   extension_count: number;
-  status: AuctionStatus;
+  status: string;
   winner_bid_id: string | null;
   photo_uri: string | null;
   created_at: number;
@@ -27,7 +28,7 @@ function mapAuction(row: AuctionRow): Auction {
     id: row.id,
     sellerId: row.seller_id,
     title: row.title,
-    category: row.category,
+    category: row.category as AuctionCategory,
     conditionNote: row.condition_note,
     description: row.description,
     startPrice: row.start_price,
@@ -37,7 +38,7 @@ function mapAuction(row: AuctionRow): Auction {
     startsAt: row.starts_at,
     endsAt: row.ends_at,
     extensionCount: row.extension_count,
-    status: row.status,
+    status: row.status as AuctionStatus,
     winnerBidId: row.winner_bid_id,
     photoUri: row.photo_uri,
     createdAt: row.created_at,
@@ -45,43 +46,48 @@ function mapAuction(row: AuctionRow): Auction {
 }
 
 export async function getAuction(id: string): Promise<Auction | null> {
-  const db = await getDb();
-  const row = await db.getFirstAsync<AuctionRow>('SELECT * FROM auctions WHERE id = ?', [id]);
-  return row ? mapAuction(row) : null;
+  const { data, error } = await supabase
+    .from('auctions')
+    .select(`, profiles!inner (full_name)`)
+    .eq('id', id)
+    .single();
+
+  if (error || !data) return null;
+
+  const row = data as AuctionRow & { profiles: { full_name: string | null } };
+  return {
+    ...mapAuction(row),
+    sellerName: row.profiles?.full_name ?? 'Satıcı',
+    bidCount: 0,
+    highestBidderId: null,
+  } as AuctionWithSeller;
 }
 
 export async function listAuctions(filter: 'all' | 'ending' | AuctionCategory = 'all') {
-  await closeExpiredAuctions();
-  const db = await getDb();
-  let sql = `
-    SELECT a.*, u.full_name AS seller_name,
-      (SELECT COUNT(*) FROM bids b WHERE b.auction_id = a.id) AS bid_count,
-      (SELECT bidder_id FROM bids b WHERE b.auction_id = a.id ORDER BY amount DESC, created_at ASC LIMIT 1) AS highest_bidder_id
-    FROM auctions a
-    JOIN users u ON u.id = a.seller_id
-    WHERE a.status IN ('active', 'ended_winner', 'ended_unsold', 'payment_pending')
-  `;
-  const params: (string | number)[] = [];
+  const now = Date.now();
+
+  let query = supabase
+    .from('auctions')
+    .select(`, profiles!inner (full_name)`)
+    .in('status', ['active', 'ended_winner', 'ended_unsold', 'payment_pending']);
 
   if (filter === 'ending') {
-    sql += ` AND a.status = 'active' AND a.ends_at <= ?`;
-    params.push(Date.now() + 15 * 60 * 1000);
+    query = query.eq('status', 'active').lte('ends_at', now + 15 * 60 * 1000);
   } else if (filter !== 'all') {
-    sql += ` AND a.category = ?`;
-    params.push(filter);
+    query = query.eq('category', filter);
   }
 
-  sql += ` ORDER BY CASE WHEN a.status = 'active' THEN 0 ELSE 1 END, a.ends_at ASC`;
+  query = query.order('status', { ascending: true }).order('ends_at', { ascending: true });
 
-  const rows = await db.getAllAsync<
-    AuctionRow & { seller_name: string; bid_count: number; highest_bidder_id: string | null }
-  >(sql, params);
+  const { data, error } = await query;
 
-  return rows.map((r) => ({
+  if (error || !data) return [];
+
+  return (data as (AuctionRow & { profiles: { full_name: string | null } })[]).map((r) => ({
     ...mapAuction(r),
-    sellerName: r.seller_name,
-    bidCount: r.bid_count,
-    highestBidderId: r.highest_bidder_id,
+    sellerName: r.profiles?.full_name ?? 'Satıcı',
+    bidCount: 0,
+    highestBidderId: null,
   })) as AuctionWithSeller[];
 }
 
@@ -95,63 +101,72 @@ export async function createAuction(input: {
   durationMinutes: number;
   photoUri?: string | null;
 }) {
-  const db = await getDb();
-  const id = newId('auc');
+  const id = newId('auction');
+  const minInc = defaultMinIncrement;
   const now = Date.now();
-  const minInc = defaultMinIncrement(input.startPrice);
-  await db.runAsync(
-    `INSERT INTO auctions (
-      id, seller_id, title, category, condition_note, description,
-      start_price, current_price, min_increment, reserve_price,
-      starts_at, ends_at, extension_count, status, winner_bid_id, photo_uri, created_at
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, ?, ?, 0, 'active', NULL, ?, ?)`,
-    [
+
+  const { data, error } = await supabase
+    .from('auctions')
+    .insert({
       id,
-      input.sellerId,
-      input.title.trim(),
-      input.category,
-      input.conditionNote?.trim() || null,
-      input.description?.trim() || null,
-      input.startPrice,
-      input.startPrice,
-      minInc,
-      now,
-      now + input.durationMinutes * 60 * 1000,
-      input.photoUri ?? null,
-      now,
-    ],
-  );
+      seller_id: input.sellerId,
+      title: input.title.trim(),
+      category: input.category,
+      condition_note: input.conditionNote?.trim() || null,
+      description: input.description?.trim() || null,
+      start_price: input.startPrice,
+      current_price: input.startPrice,
+      min_increment: minInc,
+      starts_at: now,
+      ends_at: now + input.durationMinutes * 60 * 1000,
+      extension_count: 0,
+      status: 'active',
+      winner_bid_id: null,
+      photo_uri: input.photoUri ?? null,
+      created_at: now,
+    })
+    .select()
+    .single();
+
+  if (error || !data) throw new Error('Müzayede oluşturulamadı');
+
   return getAuction(id);
 }
 
 export async function closeExpiredAuctions() {
-  const db = await getDb();
   const now = Date.now();
-  const expired = await db.getAllAsync<{ id: string }>(
-    `SELECT id FROM auctions WHERE status = 'active' AND ends_at <= ?`,
-    [now],
-  );
+  const { data: expired } = await supabase
+    .from('auctions')
+    .select('id')
+    .eq('status', 'active')
+    .lte('ends_at', now);
 
-  for (const row of expired) {
-    const top = await db.getFirstAsync<{ id: string; amount: number }>(
-      `SELECT id, amount FROM bids WHERE auction_id = ? ORDER BY amount DESC, created_at ASC LIMIT 1`,
-      [row.id],
-    );
-    if (top) {
-      await db.runAsync(
-        `UPDATE auctions SET status = 'ended_winner', winner_bid_id = ?, current_price = ? WHERE id = ?`,
-        [top.id, top.amount, row.id],
-      );
+  if (!expired || expired.length === 0) return;
+
+  for (const auction of expired) {
+    const { data: topBid } = await supabase
+      .from('bids')
+      .select('id, amount')
+      .eq('auction_id', auction.id)
+      .order('amount', { ascending: false })
+      .order('created_at', { ascending: true })
+      .limit(1)
+      .maybeSingle();
+
+    if (topBid) {
+      await supabase
+        .from('auctions')
+        .update({ status: 'ended_winner', winner_bid_id: topBid.id, current_price: topBid.amount })
+        .eq('id', auction.id);
     } else {
-      await db.runAsync(`UPDATE auctions SET status = 'ended_unsold' WHERE id = ?`, [row.id]);
+      await supabase.from('auctions').update({ status: 'ended_unsold' }).eq('id', auction.id);
     }
   }
 }
 
 export async function seedIfEmpty(sellerId: string) {
-  const db = await getDb();
-  const count = await db.getFirstAsync<{ c: number }>('SELECT COUNT(*) as c FROM auctions');
-  if ((count?.c ?? 0) > 0) return;
+  const { data: count } = await supabase.from('auctions').select('id', { count: 'exact', head: true });
+  if ((count ?? 0) > 0) return;
 
   const samples: Array<{
     title: string;
@@ -192,4 +207,30 @@ export function statusLabel(status: AuctionStatus) {
     default:
       return 'Taslak';
   }
+}
+
+/**
+ * Realtime: Müzayede değişikliklerini dinle
+ */
+export function subscribeToAuctionChanges(callback: (payload: any) => void) {
+  const channel = supabase.channel('auction-changes');
+  channel
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'auctions' }, callback)
+    .subscribe();
+  return channel;
+}
+
+/**
+ * Realtime: Belirli bir müzayedeye gelen teklifleri dinle
+ */
+export function subscribeToBidChanges(auctionId: string, callback: (payload: any) => void) {
+  const channel = supabase.channel(`bid-changes-${auctionId}`);
+  channel
+    .on(
+      'postgres_changes',
+      { event: 'INSERT', schema: 'public', table: 'bids', filter: `auction_id=eq.${auctionId}` },
+      callback,
+    )
+    .subscribe();
+  return channel;
 }

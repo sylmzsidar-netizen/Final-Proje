@@ -1,0 +1,94 @@
+-- Artır — Supabase veritabanı şeması
+-- Bu dosyayı Supabase Dashboard → SQL Editor'da çalıştırın.
+
+-- 1. Kullanıcılar (Supabase Auth tablosu zaten var, sadece profil ekleyelim)
+create table if not exists public.profiles (
+  id uuid references auth.users not null primary key,
+  email text,
+  phone text,
+  full_name text not null default 'Kullanıcı',
+  role text not null default 'buyer' check (role in ('buyer','seller','both')),
+  verification_level int not null default 1,
+  trust_score int not null default 100,
+  violation_score int not null default 0,
+  created_at bigint not null default extract(epoch from now())::bigint * 1000
+);
+
+-- 2. Müzayedeler
+create table if not exists public.auctions (
+  id text primary key,
+  seller_id text not null references public.profiles(id),
+  title text not null,
+  category text not null,
+  condition_note text,
+  description text,
+  start_price real not null,
+  current_price real not null,
+  min_increment real not null,
+  reserve_price real,
+  starts_at bigint not null,
+  ends_at bigint not null,
+  extension_count int not null default 0,
+  status text not null default 'active',
+  winner_bid_id text,
+  photo_uri text,
+  created_at bigint not null default extract(epoch from now())::bigint * 1000
+);
+
+-- 3. Teklifler
+create table if not exists public.bids (
+  id text primary key,
+  auction_id text not null references public.auctions(id),
+  bidder_id text not null references public.profiles(id),
+  amount real not null,
+  source text not null,
+  idempotency_key text not null unique,
+  created_at bigint not null default extract(epoch from now())::bigint * 1000
+);
+
+-- 4. Çevrimdışı teklif kuyruğu (yerel cihazda, senkronize edilecek)
+create table if not exists public.pending_bids (
+  local_id text primary key,
+  auction_id text not null,
+  amount real not null,
+  idempotency_key text not null unique,
+  created_at bigint not null default extract(epoch from now())::bigint * 1000
+);
+
+-- 5. Row Level Security (RLS)
+alter table public.profiles enable row level security;
+alter table public.auctions enable row level security;
+alter table public.bids enable row level security;
+alter table public.pending_bids enable row level security;
+
+-- Profiller: kendi profilini okuyabilir, güncelleyebilir
+create policy "Kullanıcı kendi profilini okuyabilir"
+  on public.profiles for select using (auth.uid() = id);
+
+create policy "Kullanıcı kendi profilini güncelleyebilir"
+  on public.profiles for update using (auth.uid() = id);
+
+-- Aşamalar: herkes okuyabilir, sadece satıcı oluşturabilir/güncelleyebilir
+create policy "Herkes müzayedeyi okuyabilir"
+  on public.auctions for select using (true);
+
+create policy "Satıcı müzayede oluşturabilir"
+  on public.auctions for insert with check (auth.uid()::text = seller_id);
+
+create policy "Satıcı kendi müzayedesini güncelleyebilir"
+  on public.auctions for update using (auth.uid()::text = seller_id);
+
+-- Teklifler: herkes okuyabilir, kimlik doğrulamış kullanıcı teklif verebilir
+create policy "Herkes teklifi okuyabilir"
+  on public.bids for select using (true);
+
+create policy "Kullanıcı teklif verebilir"
+  on public.bids for insert with check (auth.uid()::text = bidder_id);
+
+-- Pending bids: herkes okuyabilir/yazabilir (yerel cihaz kuyruğu)
+create policy "Pending bireyler erişebilir"
+  on public.pending_bids for all using (true);
+
+-- 6. Realtime için supabase_realtime publication'a tablo ekle
+alter publication supabase_realtime add table public.auctions;
+alter publication supabase_realtime add table public.bids;
