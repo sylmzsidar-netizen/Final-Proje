@@ -1,33 +1,45 @@
-# Artır — Gizlilik politikası (taslak)
+# Artır — Gizlilik Politikası
 
-**Son güncelleme:** 2 Aralık 2026  
-**Uygulama:** Artır (`com.sidaryilmaz.artir`)  
-**İletişim:** _(öğrenci / proje e-postası doldurulacak)_
+**Son güncelleme:** 3 Aralık 2026
+**Uygulama:** Artır (Android paket adı `com.sidaryilmaz.artir`)
+**Geliştirici:** Sidar Yılmaz
+**İletişim:** s.ylmzsidar@gmail.com
 
-Bu metin ders prototipi için hazırlanmış bir taslaktır; ticari yayın öncesi KVKK uzmanıyla güncellenmelidir.
+Artır, bir üniversite dersi kapsamında geliştirilen, kullanıcıların müzayede açıp teklif verebildiği bir mobil uygulamadır. Bu politika, uygulamanın hangi verileri topladığını, nerede sakladığını ve nasıl silebileceğinizi anlatır.
 
-## Toplanan veriler
+## 1. Topladığımız veriler
 
-| Veri | Amaç | Saklama |
+| Veri | Neden | Nerede saklanır |
 | --- | --- | --- |
-| E-posta / telefon | Hesap, OTP | Hesap silinene dek |
-| Ad / rol | Profil | Hesap silinene dek |
-| İlan fotoğrafları | Müzayede | İlan + yasal süre |
-| Teklif kayıtları | Sıralama / anlaşmazlık | Denetim politikasına göre |
-| Cihaz içi taslak / offline kuyruk | Offline çalışma | Cihazda |
+| E-posta adresi ve şifre | Hesap oluşturma ve giriş | Supabase Auth (şifre yalnızca şifrelenmiş özet olarak tutulur) |
+| Görünen ad ve rol (alıcı / satıcı / ikisi) | Profil ve teklif listesinde adınızın görünmesi | Supabase veritabanı |
+| Açtığınız müzayedeler (başlık, kategori, fiyat, süre, durum notu) | Müzayedenin diğer kullanıcılara gösterilmesi | Supabase veritabanı |
+| Verdiğiniz teklifler (tutar, zaman) | Tekliflerin sıralanması ve kazananın belirlenmesi | Supabase veritabanı |
+| İlan fotoğrafı | Müzayede görseli | **Yalnızca telefonunuzda**, uygulamanın kendi klasöründe. Sunucuya fotoğraf gönderilmez. |
+| İnternet yokken verilen teklifler | Bağlantı gelince göndermek | Yalnızca telefonunuzda, gönderilince silinir |
 
-Demo OTP sürümünde veriler **cihazdaki sqlite** içinde tutulur; bulut senkronu yoktur.
+Uygulama konum, rehber, mikrofon, reklam kimliği ya da kullanım analitiği toplamaz. Uygulamada reklam ve uygulama içi satın alma yoktur.
 
-## Kullanıcı hakları
+## 2. Verilerin kullanımı ve paylaşımı
 
-- Hesap silme (uygulama içi Profil → çıkış / sil stub)
-- Veri erişim talebi için iletişim kanalı
-- Instagram bağlantısı (ürün) istediği an kaldırılabilir
+Veriler yalnızca uygulamanın çalışması için kullanılır. Görünen adınız ve teklif tutarlarınız, aynı müzayedeyi görüntüleyen diğer kullanıcılara gösterilir. Veriler satılmaz ve üçüncü taraflarla paylaşılmaz. Sunucu hizmeti Supabase (supabase.com) tarafından sağlanır; Supabase verileri yalnızca bizim adımıza işler. Uygulama ile sunucu arasındaki tüm iletişim HTTPS ile şifrelenir.
 
-## Meta
+## 3. Kamera izni
 
-Üretimde Instagram bağlantısı açılırsa Meta data deletion callback desteklenecektir (`docs/faz0-meta-izin-plani.md`).
+Kamera yalnızca siz "Kamera" butonuna bastığınızda, ilan fotoğrafı çekmek için kullanılır. Galeriden seçim Android'in sistem fotoğraf seçicisiyle yapılır; uygulama galerinizin tamamına erişmez.
 
-## Üçüncü taraflar
+## 4. Hesabınızı ve verilerinizi silme
 
-Ders MVP’sinde ödeme / analitik SDK yoktur. Üretimde lisanslı ödeme kuruluşu ve bildirim sağlayıcıları ayrı aydınlatmaya eklenir.
+Hesabınızın ve ona bağlı tüm verilerin (profil, müzayedeler, teklifler) silinmesini istemek için kayıtlı e-posta adresinizden **s.ylmzsidar@gmail.com** adresine "Artır hesap silme" konulu bir e-posta gönderin. Talebiniz en geç 30 gün içinde yerine getirilir ve size bilgi verilir. Telefonunuzdaki fotoğraflar ve bekleyen teklifler uygulamayı kaldırdığınızda silinir.
+
+## 5. Saklama süresi
+
+Hesabınız silinene kadar veriler saklanır. Hesap silindiğinde Supabase'teki kayıtlar kalıcı olarak silinir.
+
+## 6. Çocuklar
+
+Uygulama 18 yaş altı kullanıcılara yönelik değildir.
+
+## 7. Değişiklikler
+
+Bu politika değişirse güncel sürüm bu sayfada yayımlanır ve "Son güncelleme" tarihi değişir.

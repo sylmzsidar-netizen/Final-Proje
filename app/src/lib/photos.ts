@@ -1,9 +1,8 @@
 import * as FileSystem from 'expo-file-system/legacy';
 import * as ImagePicker from 'expo-image-picker';
 
+// Galeri seçimi Android'in sistem fotoğraf seçicisini kullanır; ek depolama izni gerekmez.
 export async function pickFromLibrary(): Promise<string | null> {
-  const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
-  if (!perm.granted) return null;
   const result = await ImagePicker.launchImageLibraryAsync({
     mediaTypes: ['images'],
     quality: 0.7,
