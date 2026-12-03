@@ -29,9 +29,15 @@ export default function DiscoverScreen() {
   useEffect(() => {
     const t = setInterval(() => {
       setNow(Date.now());
-      load();
     }, 1000);
-    return () => clearInterval(t);
+    // Veriyi 5 saniyede bir yenile; saniyelik sorgu sunucuyu gereksiz yorar.
+    const r = setInterval(() => {
+      load();
+    }, 5000);
+    return () => {
+      clearInterval(t);
+      clearInterval(r);
+    };
   }, [load]);
 
   return (

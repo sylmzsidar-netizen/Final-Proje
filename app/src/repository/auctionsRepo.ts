@@ -68,7 +68,7 @@ export async function listAuctions(filter: 'all' | 'ending' | AuctionCategory = 
 
   let query = supabase
     .from('auctions')
-    .select('*, profiles (full_name)')
+    .select('*, profiles (full_name), bids (count)')
     .in('status', ['active', 'ended_winner', 'ended_unsold', 'payment_pending']);
 
   if (filter === 'ending') {
@@ -83,10 +83,10 @@ export async function listAuctions(filter: 'all' | 'ending' | AuctionCategory = 
 
   if (error || !data) return [];
 
-  return (data as (AuctionRow & { profiles: { full_name: string | null } })[]).map((r) => ({
+  return (data as (AuctionRow & { profiles: { full_name: string | null } | null; bids: { count: number }[] })[]).map((r) => ({
     ...mapAuction(r),
     sellerName: r.profiles?.full_name ?? 'Satıcı',
-    bidCount: 0,
+    bidCount: r.bids?.[0]?.count ?? 0,
     highestBidderId: null,
   })) as AuctionWithSeller[];
 }
@@ -102,7 +102,7 @@ export async function createAuction(input: {
   photoUri?: string | null;
 }) {
   const id = newId('auction');
-  const minInc = defaultMinIncrement;
+  const minInc = defaultMinIncrement(input.startPrice);
   const now = Date.now();
 
   const { data, error } = await supabase

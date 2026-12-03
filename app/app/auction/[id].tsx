@@ -40,9 +40,15 @@ export default function AuctionDetailScreen() {
   useEffect(() => {
     const t = setInterval(() => {
       setNow(Date.now());
-      reload();
     }, 1000);
-    return () => clearInterval(t);
+    // Veriyi 5 saniyede bir yenile; saniyelik sorgu sunucuyu gereksiz yorar.
+    const r = setInterval(() => {
+      reload();
+    }, 5000);
+    return () => {
+      clearInterval(t);
+      clearInterval(r);
+    };
   }, [reload]);
 
   async function submitBid(amount: number) {
