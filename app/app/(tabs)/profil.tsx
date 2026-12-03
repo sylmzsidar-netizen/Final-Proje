@@ -28,7 +28,7 @@ export default function ProfileScreen() {
       const result = await flushPendingBids(u.id);
       if (result.flushed > 0) {
         setPending(await countPendingBids());
-        Alert.alert('Offline kuyruk', `${result.flushed} teklif gönderildi.`);
+        Alert.alert('Çevrimdışı kuyruk', `${result.flushed} teklif gönderildi.`);
       }
     }
   }, []);
@@ -58,7 +58,7 @@ export default function ProfileScreen() {
       <Surface style={{ gap: spacing.sm, marginTop: spacing.md }}>
         <AppText variant="headline">Kişisel kısıt</AppText>
         <AppText variant="caption">
-          Ağ: {online ? 'Çevrimiçi' : 'Çevrimdışı'} · Bekleyen offline teklif: {pending}
+          Ağ: {online ? 'Çevrimiçi' : 'Çevrimdışı'} · Bekleyen çevrimdışı teklif: {pending}
         </AppText>
         <PrimaryButton label="Kuyruğu şimdi dene" onPress={load} tone="live" />
       </Surface>
@@ -71,7 +71,7 @@ export default function ProfileScreen() {
         <PrimaryButton
           label="Instagram bağla (yakında)"
           onPress={() =>
-            Alert.alert('Yakında', 'Meta izin planı: docs/faz0-meta-izin-plani.md')
+            Alert.alert('Yakında', 'Instagram bağlantısı yakında eklenecek.')
           }
         />
       </Surface>

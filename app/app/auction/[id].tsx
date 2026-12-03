@@ -62,7 +62,7 @@ export default function AuctionDetailScreen() {
                 auctionId: auction.id,
                 bidderId: userId,
                 amount,
-                idempotencyKey: newId('idem'),
+                idempotencyKey: `bid_${auction.id}_${userId}_${amount}`,
               });
               if (!result.ok) {
                 Alert.alert('Teklif alınamadı', result.reason);
@@ -225,7 +225,7 @@ export default function AuctionDetailScreen() {
             <Surface>
               <AppText variant="headline">Müzayede bitti</AppText>
               <AppText variant="caption">
-                Kazanan teklif: {formatTry(auction.currentPrice)} (ödeme stub — ürün vizyonunda emanet)
+                Kazanan teklif: {formatTry(auction.currentPrice)} (ödeme sistemi yakında)
               </AppText>
             </Surface>
           ) : null}

@@ -61,7 +61,7 @@ export default function CreateAuctionScreen() {
         conditionNote: note,
         photoUri,
       });
-      Alert.alert('Yayınlandı', 'Müzayede aktif. Instagram paylaşım kartı (stub) hazır.');
+      Alert.alert('Yayınlandı', 'Müzayede aktif. Instagram paylaşım kartı hazır.');
       if (auction) router.push(`/auction/${auction.id}`);
     } catch (e) {
       Alert.alert('Hata', e instanceof Error ? e.message : 'Oluşturulamadı');
