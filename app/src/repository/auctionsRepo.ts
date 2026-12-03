@@ -48,7 +48,7 @@ function mapAuction(row: AuctionRow): Auction {
 export async function getAuction(id: string): Promise<Auction | null> {
   const { data, error } = await supabase
     .from('auctions')
-    .select(`, profiles!inner (full_name)`)
+    .select('*, profiles (full_name)')
     .eq('id', id)
     .single();
 
@@ -68,7 +68,7 @@ export async function listAuctions(filter: 'all' | 'ending' | AuctionCategory = 
 
   let query = supabase
     .from('auctions')
-    .select(`, profiles!inner (full_name)`)
+    .select('*, profiles (full_name)')
     .in('status', ['active', 'ended_winner', 'ended_unsold', 'payment_pending']);
 
   if (filter === 'ending') {
@@ -134,34 +134,8 @@ export async function createAuction(input: {
 }
 
 export async function closeExpiredAuctions() {
-  const now = Date.now();
-  const { data: expired } = await supabase
-    .from('auctions')
-    .select('id')
-    .eq('status', 'active')
-    .lte('ends_at', now);
-
-  if (!expired || expired.length === 0) return;
-
-  for (const auction of expired) {
-    const { data: topBid } = await supabase
-      .from('bids')
-      .select('id, amount')
-      .eq('auction_id', auction.id)
-      .order('amount', { ascending: false })
-      .order('created_at', { ascending: true })
-      .limit(1)
-      .maybeSingle();
-
-    if (topBid) {
-      await supabase
-        .from('auctions')
-        .update({ status: 'ended_winner', winner_bid_id: topBid.id, current_price: topBid.amount })
-        .eq('id', auction.id);
-    } else {
-      await supabase.from('auctions').update({ status: 'ended_unsold' }).eq('id', auction.id);
-    }
-  }
+  // Süresi biten müzayedeler sunucudaki fonksiyonla kapatılır; satıcı olmayan kullanıcı da tetikleyebilir.
+  await supabase.rpc('close_expired_auctions');
 }
 
 export async function seedIfEmpty(sellerId: string) {

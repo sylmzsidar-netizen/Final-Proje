@@ -92,3 +92,14 @@ create policy "Pending bireyler erişebilir"
 -- 6. Realtime için supabase_realtime publication'a tablo ekle
 alter publication supabase_realtime add table public.auctions;
 alter publication supabase_realtime add table public.bids;
+-- =====================================================================
+-- 03.12.2026 eklemeleri (Supabase migration: profiles_insert_own, api_grants_and_bid_rpc)
+-- Tam SQL Supabase projesinin migration geçmişinde. Özet:
+-- * profiles: "Kullanıcı kendi profilini oluşturabilir" (insert, auth.uid() = id)
+-- * profiles: giriş yapan herkes ad/rol/güven puanını okuyabilir; email/phone sütunlarına API izni yok
+-- * Tablo izinleri (GRANT) yalnız authenticated rolüne ve yalnız gereken sütunlara verildi
+-- * bids: doğrudan INSERT kapatıldı; teklif yalnız public.place_bid(...) ile yazılır
+-- * public.place_bid: en az artış, kendi ilanı, süre, son 2 dk +2 dk (en fazla 30), sunucu zaman damgası,
+--   idempotency ve fiyat güncellemesi tek işlemde (müzayede satırı kilitlenir)
+-- * public.close_expired_auctions: süresi biten müzayedeleri kazananla/kazanansız kapatır
+-- =====================================================================

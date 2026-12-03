@@ -1,13 +1,10 @@
-import { getDb, newId } from '../lib/db';
+import { newId } from '../lib/db';
 import { isOnline } from '../lib/network';
 import type { Bid, BidView, PendingBid } from '../types';
-import { closeExpiredAuctions, getAuction } from './auctionsRepo';
+import { closeExpiredAuctions } from './auctionsRepo';
 import { supabase } from '../lib/supabase';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-const ANTI_SNIPE_WINDOW_MS = 2 * 60 * 1000;
-const ANTI_SNIPE_EXTEND_MS = 2 * 60 * 1000;
-const MAX_EXTENSIONS = 30;
 const PENDING_BIDS_STORAGE_KEY = 'artir_pending_bids';
 
 type BidRow = {
@@ -35,7 +32,7 @@ function mapBid(row: BidRow): Bid {
 export async function listBids(auctionId: string): Promise<BidView[]> {
   const { data, error } = await supabase
     .from('bids')
-    .select(`, profiles!inner (full_name)`)
+    .select('*, profiles (full_name)')
     .eq('auction_id', auctionId)
     .order('amount', { ascending: false })
     .order('created_at', { ascending: true });
@@ -81,82 +78,24 @@ async function placeBidOnline(
   },
   source: 'app' | 'pending_flush',
 ): Promise<PlaceBidResult> {
-  await closeExpiredAuctions();
+  // Kurallar (en az artış, kendi ilanı, süre, son 2 dk uzatma) ve fiyat güncellemesi
+  // sunucudaki place_bid fonksiyonunda tek işlemde yapılır; zaman damgası sunucudan gelir.
+  const { data, error } = await supabase.rpc('place_bid', {
+    p_auction_id: input.auctionId,
+    p_amount: input.amount,
+    p_idempotency_key: input.idempotencyKey,
+    p_source: source,
+  });
 
-  const existing = await supabase
-    .from('bids')
-    .select('*')
-    .eq('idempotency_key', input.idempotencyKey)
-    .maybeSingle();
-
-  if (existing.data) {
-    return { ok: true, bid: mapBid(existing.data), extended: false };
+  if (error || !data) {
+    return { ok: false, reason: 'Teklif gönderilemedi. Bağlantını kontrol edip tekrar dene.' };
   }
 
-  const auction = await getAuction(input.auctionId);
-  if (!auction) return { ok: false, reason: 'Müzayede bulunamadı.' };
-  if (auction.status !== 'active') return { ok: false, reason: 'Müzayede aktif değil.' };
-  if (auction.sellerId === input.bidderId) {
-    return { ok: false, reason: 'Kendi müzayedenize teklif veremezsiniz.' };
+  const result = data as { ok: boolean; reason?: string; extended?: boolean; bid?: BidRow };
+  if (!result.ok || !result.bid) {
+    return { ok: false, reason: result.reason ?? 'Teklif kaydedilemedi.' };
   }
-
-  const now = Date.now();
-  if (auction.endsAt <= now) {
-    await closeExpiredAuctions();
-    return { ok: false, reason: 'Süre doldu.' };
-  }
-
-  const minNext = auction.currentPrice + auction.minIncrement;
-  const bidCount = await supabase
-    .from('bids')
-    .select('id', { count: 'exact', head: true })
-    .eq('auction_id', input.auctionId);
-  const floor = auction.currentPrice === auction.startPrice && (bidCount.count ?? 0) === 0
-    ? auction.startPrice
-    : minNext;
-
-  if (input.amount < floor) {
-    return {
-      ok: false,
-      reason: `Minimum teklif ${floor.toLocaleString('tr-TR')} TL.`,
-    };
-  }
-
-  let extended = false;
-  let endsAt = auction.endsAt;
-  let extensionCount = auction.extensionCount;
-  if (auction.endsAt - now <= ANTI_SNIPE_WINDOW_MS && extensionCount < MAX_EXTENSIONS) {
-    endsAt = auction.endsAt + ANTI_SNIPE_EXTEND_MS;
-    extensionCount += 1;
-    extended = true;
-  }
-
-  const id = newId('bid');
-  const { data: inserted, error: insertError } = await supabase
-    .from('bids')
-    .insert({
-      id,
-      auction_id: input.auctionId,
-      bidder_id: input.bidderId,
-      amount: input.amount,
-      source,
-      idempotency_key: input.idempotencyKey,
-      created_at: now,
-    })
-    .select()
-    .single();
-
-  if (insertError || !inserted) return { ok: false, reason: 'Teklif kaydedilemedi.' };
-
-  const { error: updateError } = await supabase
-    .from('auctions')
-    .update({ current_price: input.amount, ends_at: endsAt, extension_count: extensionCount })
-    .eq('id', input.auctionId);
-
-  if (updateError) return { ok: false, reason: 'Güncelleme başarısız.' };
-
-  const bid = mapBid(inserted as BidRow);
-  return { ok: true, bid, extended, queued: false };
+  return { ok: true, bid: mapBid(result.bid), extended: !!result.extended, queued: false };
 }
 
 export async function enqueuePendingBid(input: {

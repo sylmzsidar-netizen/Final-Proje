@@ -1,6 +1,9 @@
 import { supabase } from '../lib/supabase';
 import type { User, UserRole } from '../types';
 
+// E-posta ve telefon başka kullanıcılara açık olmasın diye API'den okunmuyor (Supabase sütun izinleri).
+const PROFILE_COLUMNS = 'id, full_name, role, verification_level, trust_score, violation_score, created_at';
+
 function mapProfile(row: any): User {
   return {
     id: row.id,
@@ -18,7 +21,7 @@ function mapProfile(row: any): User {
 export async function getUserById(id: string): Promise<User | null> {
   const { data, error } = await supabase
     .from('profiles')
-    .select('*')
+    .select(PROFILE_COLUMNS)
     .eq('id', id)
     .single();
 
@@ -35,7 +38,7 @@ export async function findOrCreateByContact(input: {
 
   const { data: existing } = await supabase
     .from('profiles')
-    .select('*')
+    .select(PROFILE_COLUMNS)
     .eq('id', authUser.user.id)
     .single();
 
@@ -60,7 +63,7 @@ export async function findOrCreateByContact(input: {
   const { data: created, error } = await supabase
     .from('profiles')
     .insert(insertRow)
-    .select()
+    .select(PROFILE_COLUMNS)
     .single();
 
   if (error || !created) throw new Error('Kullanıcı profil oluşturulamadı');
@@ -84,7 +87,7 @@ export async function updateProfile(input: {
       role: input.role,
     })
     .eq('id', input.userId)
-    .select()
+    .select(PROFILE_COLUMNS)
     .single();
 
   if (error || !data) throw new Error('Profil güncellenemedi');
