@@ -1,7 +1,7 @@
 # Artır — Gizlilik Politikası
 
-**Son güncelleme:** 3 Aralık 2026
-**Uygulama:** Artır (Android paket adı `com.sidaryilmaz.artir`)
+**Son güncelleme:** 16 Aralık 2026
+**Uygulama:** Artır (Android paket adı `com.sidaryilmaz.artirapp`)
 **Geliştirici:** Sidar Yılmaz
 **İletişim:** s.ylmzsidar@gmail.com
 
@@ -14,7 +14,7 @@ Artır, bir üniversite dersi kapsamında geliştirilen, kullanıcıların müza
 | E-posta adresi ve şifre | Hesap oluşturma ve giriş | Supabase Auth (şifre yalnızca şifrelenmiş özet olarak tutulur) |
 | Görünen ad ve rol (alıcı / satıcı / ikisi) | Profil ve teklif listesinde adınızın görünmesi | Supabase veritabanı |
 | Açtığınız müzayedeler (başlık, kategori, fiyat, süre, durum notu) | Müzayedenin diğer kullanıcılara gösterilmesi | Supabase veritabanı |
-| Verdiğiniz teklifler (tutar, zaman) | Tekliflerin sıralanması ve kazananın belirlenmesi | Supabase veritabanı |
+| Verdiğiniz teklifler (tutar, sunucu zaman damgası, benzersiz teklif anahtarı) | Tekliflerin gerçek zamanlı sıralanması, mükerrer tekliflerin önlenmesi ve kazananın belirlenmesi | Supabase veritabanı (PostgreSQL & Realtime) |
 | İlan fotoğrafı | Müzayede görseli | **Yalnızca telefonunuzda**, uygulamanın kendi klasöründe. Sunucuya fotoğraf gönderilmez. |
 | İnternet yokken verilen teklifler | Bağlantı gelince göndermek | Yalnızca telefonunuzda, gönderilince silinir |
 

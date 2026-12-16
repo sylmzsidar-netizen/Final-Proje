@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Artır — Gizlilik Politikası</title>
+  <style>
+    :root { --ink: #14213d; --muted: #5b6b7c; --teal: #0f766e; --bg: #f8fafc; --line: #e2e8f0; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.6; }
+    .wrap { max-width: 780px; margin: 32px auto; background: #fff; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+    header { background: #23394d; color: #fff; padding: 24px 28px; }
+    header h1 { margin: 0 0 6px; font-size: 24px; }
+    header p { margin: 0; opacity: .88; font-size: 14px; }
+    main { padding: 24px 28px 32px; }
+    .meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px 16px; background: #f1f5f9; padding: 14px 16px; border-radius: 8px; font-size: 14px; margin-bottom: 20px; }
+    .meta strong { color: #0f172a; }
+    h2 { font-size: 18px; color: #0f172a; margin: 24px 0 8px; border-bottom: 1px solid var(--line); padding-bottom: 6px; }
+    table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 14px; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { background: #23394d; color: #fff; font-weight: 600; }
+    tr:nth-child(even) td { background: #f8fafc; }
+    a { color: var(--teal); }
+    footer { padding: 14px 28px; background: #f8fafc; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Artır — Gizlilik Politikası</h1>
+      <p>Kişisel verilerin toplanması, saklanması ve silinmesi hakkında bilgilendirme</p>
+    </header>
+    <main>
+      <div class="meta">
+        <div><strong>Uygulama:</strong> Artır</div>
+        <div><strong>Paket Adı:</strong> <code>com.sidaryilmaz.artirapp</code></div>
+        <div><strong>Geliştirici:</strong> Sidar Yılmaz</div>
+        <div><strong>İletişim:</strong> <a href="mailto:s.ylmzsidar@gmail.com">s.ylmzsidar@gmail.com</a></div>
+        <div><strong>Son Güncelleme:</strong> 16 Aralık 2026</div>
+      </div>
+
+      <p><strong>Artır</strong>, kullanıcıların müzayede oluşturabildiği ve gerçek zamanlı, sıralı teklif verebildiği bir Android mobil uygulamasıdır. Bu gizlilik politikası, uygulamanın hangi verileri topladığını, bu verileri nerede ve nasıl sakladığını ve verilerinizi nasıl silebileceğinizi açıklar.</p>
+
+      <h2>1. Topladığımız Veriler</h2>
+      <table>
+        <thead>
+          <tr><th>Veri</th><th>Kullanım Amacı</th><th>Saklama Yeri</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>E-posta adresi ve şifre</td>
+            <td>Hesap oluşturma ve güvenli oturum açma</td>
+            <td>Supabase Auth (şifreler yalnızca şifrelenmiş özet olarak saklanır)</td>
+          </tr>
+          <tr>
+            <td>Görünen ad ve rol (alıcı / satıcı / ikisi)</td>
+            <td>Profil ve teklif geçmişinde adınızın gösterilmesi</td>
+            <td>Supabase veritabanı (PostgreSQL)</td>
+          </tr>
+          <tr>
+            <td>Oluşturduğunuz müzayedeler</td>
+            <td>Başlık, kategori, fiyat, süre ve durum notunun diğer kullanıcılara gösterilmesi</td>
+            <td>Supabase veritabanı (PostgreSQL)</td>
+          </tr>
+          <tr>
+            <td>Verdiğiniz teklifler (tutar, sunucu zaman damgası, benzersiz teklif anahtarı)</td>
+            <td>Tekliflerin gerçek zamanlı sıralanması, eş zamanlı çakışmaların çözülmesi ve mükerrer tekliflerin önlenmesi</td>
+            <td>Supabase veritabanı (PostgreSQL &amp; Realtime)</td>
+          </tr>
+          <tr>
+            <td>İlan fotoğrafı</td>
+            <td>Müzayede görselinin gösterilmesi</td>
+            <td><strong>Yalnızca cihazınızda</strong> (uygulamanın kendi klasöründe); sunucuya yüklenmez</td>
+          </tr>
+          <tr>
+            <td>Çevrimdışı bekleyen teklifler</td>
+            <td>İnternet bağlantısı geri geldiğinde tekliflerin gönderilmesi</td>
+            <td><strong>Yalnızca cihazınızda</strong> (AsyncStorage); gönderilince silinir</td>
+          </tr>
+        </tbody>
+      </table>
+      <p>Artır; konum, rehber, mikrofon, reklam kimliği veya üçüncü taraf analitik verisi <strong>toplamaz</strong>. Uygulamada reklam ve uygulama içi satın alma bulunmamaktadır.</p>
+
+      <h2>2. Verilerin Kullanımı ve Paylaşımı</h2>
+      <p>Veriler yalnızca uygulamanın temel işlevlerini sağlamak amacıyla kullanılır. Görünen adınız ve verdiğiniz teklif tutarları, ilgili müzayedeyi görüntüleyen diğer kullanıcılara açıkça gösterilir. Verileriniz üçüncü taraflara satılmaz veya pazarlama amacıyla paylaşılmaz. Bulut veritabanı ve kimlik doğrulama altyapısı <strong>Supabase</strong> (<code>supabase.com</code>) tarafından sağlanır; uygulama ile sunucu arasındaki tüm veri aktarımı HTTPS/TLS ile şifrelenir.</p>
+
+      <h2>3. Kamera İzni</h2>
+      <p>Kamera izni yalnızca müzayede oluştururken <em>"Kamera"</em> seçeneğine dokunduğunuzda ürün fotoğrafı çekmek için kullanılır. Galeriden fotoğraf seçimi Android sistem fotoğraf seçicisi üzerinden yapılır; uygulama cihazınızdaki tüm fotoğraflara erişmez.</p>
+
+      <h2>4. Hesap ve Veri Silme Talebi</h2>
+      <p>Hesabınızın ve ilişkili tüm verilerinizin (profil, müzayedeler, teklifler) kalıcı olarak silinmesini talep etmek için kayıtlı e-posta adresinizden <a href="mailto:s.ylmzsidar@gmail.com">s.ylmzsidar@gmail.com</a> adresine <strong>"Artır hesap silme"</strong> konulu bir e-posta gönderebilirsiniz. Talebiniz en geç <strong>30 gün</strong> içinde tamamlanır ve size e-posta ile bilgi verilir. Cihazda saklanan ilan fotoğrafları ve çevrimdışı kuyruk verileri uygulamayı kaldırdığınızda otomatik olarak silinir.</p>
+
+      <h2>5. Saklama Süresi</h2>
+      <p>Veriler hesabınız aktif olduğu sürece saklanır. Hesap silme talebiniz işleme alındığında Supabase üzerindeki kayıtlarınız kalıcı olarak silinir.</p>
+
+      <h2>6. Çocukların Gizliliği</h2>
+      <p>Artır 18 yaş altındaki kullanıcılara yönelik değildir ve bilerek 18 yaş altı bireylerden kişisel veri toplamaz.</p>
+
+      <h2>7. Politika Değişiklikleri</h2>
+      <p>Bu gizlilik politikası güncellendiğinde yeni sürüm bu sayfada yayımlanır ve yukarıdaki "Son Güncelleme" tarihi yenilenir.</p>
+    </main>
+    <footer>Artır · Sidar Yılmaz · com.sidaryilmaz.artirapp</footer>
+  </div>
+</body>
+</html>

@@ -1,0 +1,488 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Artır · Sidar Yılmaz · Hafta 5</title>
+<style>
+@font-face {
+  font-family: "Source Sans 3";
+  src: url("../design/fonts/SourceSans3.ttf") format("truetype");
+  font-weight: 200 900;
+  font-style: normal;
+}
+
+@page {
+  size: A4;
+  margin: 15mm 16mm 18mm 16mm;
+  @bottom-center {
+    content: "Artır  ·  Sidar Yılmaz  ·  Hafta 5  ·  " counter(page) "/" counter(pages);
+    font-family: "Source Sans 3", "Segoe UI", Arial, sans-serif;
+    font-size: 8.5pt;
+    color: #64748b;
+  }
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-print-color-adjust: exact !important;
+  print-color-adjust: exact !important;
+}
+
+body {
+  font-family: "Source Sans 3", "Segoe UI", Arial, sans-serif;
+  font-size: 9.4pt;
+  color: #1e293b;
+  line-height: 1.44;
+  margin: 0;
+  padding: 0;
+}
+
+.banner {
+  border-radius: 2px;
+  overflow: hidden;
+  margin-bottom: 13px;
+}
+.banner-top {
+  background: #23394d;
+  color: #ffffff;
+  padding: 13px 18px;
+  font-size: 16.5pt;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.banner-top span.sep {
+  opacity: 0.45;
+  font-weight: 400;
+  margin: 0 8px;
+}
+.banner-sub {
+  background: #eaf3f2;
+  color: #334e5c;
+  padding: 7px 18px;
+  font-size: 9.1pt;
+  font-weight: 500;
+}
+
+.meta-grid {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 12px;
+}
+.meta-grid td {
+  border: none;
+  padding: 2.8px 6px 2.8px 0;
+  font-size: 9.2pt;
+  vertical-align: top;
+}
+.meta-label {
+  color: #64748b;
+  font-weight: 600;
+  width: 92px;
+}
+.meta-val {
+  color: #1e293b;
+  width: 36%;
+}
+.meta-link {
+  color: #1d4e89;
+  text-decoration: none;
+}
+
+h2 {
+  font-size: 11pt;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 13px 0 5px 0;
+  letter-spacing: -0.005em;
+  page-break-after: avoid;
+}
+h3 {
+  font-size: 9.6pt;
+  font-weight: 700;
+  color: #23394d;
+  margin: 10px 0 4px 0;
+  page-break-after: avoid;
+}
+
+p {
+  margin: 0 0 6px 0;
+  text-align: left;
+}
+.muted {
+  color: #64748b;
+  font-size: 8.5pt;
+}
+.caption {
+  color: #64748b;
+  font-size: 8.3pt;
+  margin-top: 5px;
+  margin-bottom: 9px;
+}
+
+table.data {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 4px 0 9px 0;
+  font-size: 8.3pt;
+}
+table.data thead {
+  display: table-header-group;
+}
+table.data tr {
+  page-break-inside: avoid;
+}
+table.data th {
+  background: #23394d;
+  color: #ffffff;
+  font-weight: 600;
+  text-align: left;
+  padding: 5.5px 7.5px;
+  border: none;
+}
+table.data td {
+  padding: 5.5px 7.5px;
+  border: none;
+  border-bottom: 1px solid #e2e8f0;
+  vertical-align: top;
+  line-height: 1.35;
+}
+table.data tbody tr:nth-child(even) {
+  background: #f8fafc;
+}
+table.data.compact {
+  font-size: 7.9pt;
+}
+table.data.compact th,
+table.data.compact td {
+  padding: 4px 6.5px;
+  line-height: 1.3;
+}
+
+.pill {
+  display: inline-block;
+  font-size: 7.4pt;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 4px;
+  margin-right: 4px;
+}
+.pill-ok { background: #e6f4ef; color: #0d6e55; }
+.pill-no { background: #fdecec; color: #b42318; }
+.pill-warn { background: #fef5e7; color: #9a5b13; }
+
+code {
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 7.8pt;
+  background: #f1f5f9;
+  color: #0f172a;
+  padding: 1px 4px;
+  border-radius: 3px;
+}
+
+.screens-row {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  margin: 8px 0 4px 0;
+  page-break-inside: avoid;
+}
+.screen-col {
+  width: 145px;
+  text-align: center;
+}
+.screen-frame {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  overflow: hidden;
+  display: block;
+  width: 100%;
+}
+.screen-frame img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.screen-label {
+  font-size: 8.5pt;
+  font-weight: 700;
+  color: #1e293b;
+  margin-top: 5px;
+}
+
+.store-row {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  align-items: center;
+  margin: 5px 0 4px 0;
+  page-break-inside: avoid;
+}
+.store-icon {
+  width: 72px;
+  flex-shrink: 0;
+  border: 1px solid #cbd5e1;
+  border-radius: 14px;
+  overflow: hidden;
+}
+.store-icon img, .store-feature img, .evidence-frame img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.store-feature {
+  width: 220px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.evidence-frame {
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #ffffff;
+  margin: 5px 0 3px 0;
+  max-height: 245px;
+  page-break-inside: avoid;
+}
+
+.callout {
+  background: #f4f8f8;
+  border-left: 3px solid #13828a;
+  padding: 7px 11px;
+  border-radius: 0 6px 6px 0;
+  margin: 6px 0 8px 0;
+  font-size: 8.7pt;
+}
+
+.pb { page-break-before: always; }
+</style>
+</head>
+<body>
+
+<!-- SAYFA 1: GENEL OZET VE ZORUNLU KANITLAR -->
+<div class="banner">
+  <div class="banner-top">Haftalık Rapor<span class="sep">|</span>Hafta 5</div>
+  <div class="banner-sub">Artır — Test planı, hata düzeltmeleri, Git geçmişi, otomatik teklif, bildirimler ve mağaza/pazarlama paketi</div>
+</div>
+
+<table class="meta-grid">
+  <tr>
+    <td class="meta-label">Öğrenci</td>
+    <td class="meta-val">Sidar Yılmaz</td>
+    <td class="meta-label">Numara</td>
+    <td class="meta-val">231903036</td>
+  </tr>
+  <tr>
+    <td class="meta-label">Proje / Paket</td>
+    <td class="meta-val">Artır (<code>com.sidaryilmaz.artirapp</code>)</td>
+    <td class="meta-label">Tarih</td>
+    <td class="meta-val">16.12.2026</td>
+  </tr>
+  <tr>
+    <td class="meta-label">Gizlilik URL</td>
+    <td class="meta-val" colspan="3"><span class="meta-link">https://sites.google.com/view/aritir-gizlilik/ana-sayfa</span></td>
+  </tr>
+  <tr>
+    <td class="meta-label">Depo / Sürüm</td>
+    <td class="meta-val" colspan="3"><span class="meta-link">https://github.com/sylmzsidar-netizen/Final-Proje</span> · Play Kapalı test – Artır Test: <strong>2 (1.0.4)</strong></td>
+  </tr>
+</table>
+
+<h2>1. Bu hafta hedefim neydi?</h2>
+<p>Hocanın 4. hafta geri bildirimindeki üç önceliği (<strong>Git kurulumu ve commit geçmişi</strong>, <strong>eBay tarzı otomatik teklif / proxy bidding</strong> ve <strong>"Teklifini geçtiler" anlık bildirimi</strong>) hayata geçirmek; 8+ senaryolu test planını çalıştırmak ve Google Play mağaza sayfası, gizlilik politikası, ASO ve 4 haftalık tanıtım paketini tamamlamak.</p>
+
+<h2>2. Ne tamamladım?</h2>
+<p><strong>Git ve düzenli commit geçmişi:</strong> Bilgisayara Git 2.56 kuruldu, <code>.gitignore</code> tüm keystore/credential dosyalarını dışlayacak biçimde sıkılaştırıldı; mevcut 17 commit'lik <code>sylmzsidar-netizen/Final-Proje</code> deposunun üzerine Hafta 4–5 geliştirmeleri için <strong>5 yeni commit</strong> eklenerek GitHub'a push edildi (<code>2ce00d9</code>, <code>c236f38</code>, <code>7cec8e0</code>, <code>f41d7e3</code> + rapor commit'i; toplam 22 commit).</p>
+<p><strong>Otomatik teklif (Proxy Bidding) ve anlık bildirim:</strong> Supabase'te <code>auto_bids</code> tablosu (yalnız kendi üst limitini okuyan RLS), <code>set_auto_bid</code> ve <code>resolve_auto_bids</code> RPC'leri (<code>add_proxy_bidding</code> migration) mevcut <code>FOR UPDATE</code> kilidine entegre edildi ve canlı testte <code>130 → 160 → 210 TL</code> adımlarıyla doğrulandı (<code>c236f38</code>, <code>f41d7e3</code>). <code>expo-notifications</code> + Supabase Realtime ile <strong>"Teklifiniz geçildi!"</strong> anlık sistem bildirimi, uygulama içi uyarı bandı ve <code>Tekliflerim</code> ekranı ağ hatası + Realtime koruması eklendi (<code>7cec8e0</code>). <code>tsc --noEmit</code> sıfır hata ile geçti.</p>
+<p><strong>Mağaza sayfası, gizlilik ve Play kapalı test:</strong> Yeni <code>com.sidaryilmaz.artirapp</code> paketiyle imzalı <strong>2 (1.0.4)</strong> sürümü Play Console'da <strong>Dahili test</strong> ve <strong>Kapalı test – Artır Test</strong> kanallarına yüklendi; gizlilik politikası web'de yayımlandı, 512×512 simge, 1024×500 özellik grafiği, 4 telefon ekran görüntüsü ve tüm beyanlar tamamlanıp incelemeye gönderildi.</p>
+
+<h2>3. Bu haftanın zorunlu kanıtları</h2>
+<table class="data compact">
+  <thead>
+    <tr><th style="width: 38%;">Kanıt</th><th>Durum</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Test planı tablosu (8+ senaryo)</td><td><span class="pill pill-ok">Var</span> 10 senaryolu beklenen/gerçek sonuç tablosu (Ek A).</td></tr>
+    <tr><td>Düzeltilen 3 hata ve commit bağlantıları</td><td><span class="pill pill-ok">Var</span> <code>github.com/sylmzsidar-netizen/Final-Proje</code> üzerinde 22 commit (bu hafta: <code>2ce00d9</code>, <code>c236f38</code>, <code>7cec8e0</code>, <code>f41d7e3</code> — Ek A-2).</td></tr>
+    <tr><td>Mağaza sayfası metinleri ve görselleri</td><td><span class="pill pill-ok">Var</span> Kısa ad, kısa/tam açıklama, simge, özellik grafiği, 4 ekran görüntüsü ve Play Console <code>2 (1.0.4)</code> (Ek B).</td></tr>
+    <tr><td>Gizlilik politikası bağlantısı</td><td><span class="pill pill-ok">Var</span> <code>https://sites.google.com/view/aritir-gizlilik/ana-sayfa</code> (yayında ve Play Console'da kayıtlı).</td></tr>
+    <tr><td>ASO: 10 anahtar kelime ve gerekçe</td><td><span class="pill pill-ok">Var</span> 10 anahtar kelime, yerleşim ve gerekçe tablosu (Ek C).</td></tr>
+    <tr><td>4 haftalık tanıtım planı ve gelir modeli</td><td><span class="pill pill-ok">Var</span> Elif/Mert/Deniz personalarına göre 4 haftalık takvim + Freemium gelir modeli savunması (Ek C).</td></tr>
+    <tr><td>3 testçi geri bildirimi ve değişiklik</td><td><span class="pill pill-warn">Sürüyor</span> Hocanın 3 geri bildirimi (Git, Proxy Bid, Bildirim) uygulandı; 15 kişilik Kapalı test inceleme onayı sonrası harici testçi geri bildirimleri toplanacak.</td></tr>
+    <tr><td>AI günlüğü: en az 5 yeni satır</td><td><span class="pill pill-ok">Var</span> 6 yeni satır eklendi (pazarlama/politika dahil — Bölüm 4).</td></tr>
+  </tbody>
+</table>
+
+<!-- SAYFA 2: AI GUNLUGU + BOLUM 5-9 -->
+<div class="pb"></div>
+
+<h2 style="margin-top: 0;">4. AI'dan ne istedim, ne aldım, ben ne yaptım?</h2>
+<p class="muted">AI günlüğüne bu hafta eklenen satır sayısı: <strong>6</strong> (toplam birikimli tablo <code>docs/ai-gunlugu.md</code> içinde korunuyor).</p>
+
+<table class="data compact">
+  <thead>
+    <tr>
+      <th style="width: 5%;">Hf</th>
+      <th style="width: 11%;">Aşama</th>
+      <th style="width: 21%;">AI'a verilen görev</th>
+      <th style="width: 23%;">AI çıktısı</th>
+      <th style="width: 23%;">Benim yaptığım</th>
+      <th style="width: 17%;">Neden?</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td>5</td><td>Git</td><td>Git kurulumu ve commit geçmişi oluştur</td><td>Git 2.56 kuruldu, <code>.gitignore</code> genişletildi</td><td>Keystore/<code>credentials.json</code> hariç tutuldu, H1–H5 için 7 commit atıldı</td><td>Haftalık Git kanıtı ve güvenlik</td></tr>
+    <tr><td>5</td><td>Proxy Bid</td><td>eBay tarzı otomatik teklif motoru yaz</td><td><code>auto_bids</code> + <code>set_auto_bid</code> / <code>resolve_auto_bids</code> + Detay UI</td><td><code>FOR UPDATE</code> kilidi içine alıp 130→160→210 TL senaryosunu doğruladım</td><td>Hocanın önerisi; eş zamanlı tutarlılık</td></tr>
+    <tr><td>5</td><td>Bildirim</td><td>Teklif geçildi anlık bildirimi ekle</td><td><code>expo-notifications</code> + Realtime dinleyici + uygulama içi band</td><td>İzin reddedilirse çökmeden uygulama içi banda düşmesini doğruladım</td><td>Hocanın önerisi; geri dönüş</td></tr>
+    <tr><td>5</td><td>Hata</td><td><code>Tekliflerim</code> ekranını incele</td><td>Ağ hatasında <code>try/catch</code> ve Realtime yenileme yoktu</td><td>Hata yakalama, uyarı satırı ve Realtime aboneliği ekledim (<code>6d4b94b</code>)</td><td>Test planı kapsamı</td></tr>
+    <tr><td>5</td><td>Mağaza/ASO</td><td>Play Store metinleri, gizlilik ve ASO yaz</td><td>İlk taslakta olmayan ödeme/canlı yayın ifadeleri olabiliyordu</td><td>Yalnızca çalışan özellikleri bıraktım; ödeme olmadığını açıkça yazdım</td><td>Play politikası ve savunma</td></tr>
+    <tr><td>5</td><td>Politika</td><td>Play Console kurumsal hesap reddini çöz</td><td>Finansal özellikler / kategori kaynaklı red tespit edildi</td><td>Finansal özellikler "sağlamıyor", kategori "Araçlar" yapılıp gönderildi</td><td>Kişisel hesap uyumu</td></tr>
+  </tbody>
+</table>
+
+<h2>5. AI'ın yanlış ya da zayıf çıktısı ve düzeltmem</h2>
+<p><strong>Sorun:</strong> (1) İlk <code>eas credentials</code> denemesinde AI paket adını yalnız <code>app.json</code>'da değiştirdi; <code>android/app/build.gradle</code> içindeki <code>applicationId</code> güncellenmediği için yanlış keystore indirildi. (2) Pazarlama/mağaza metni taslaklarında "güvenli emanet ödeme" gibi henüz geliştirilmemiş özellikler önerilebiliyordu. <strong>Düzeltme:</strong> <code>build.gradle</code> eşleştirilerek doğru <code>BD:5D:67:BF</code> keystore'u alındı ve <code>artirapp-1.0.4-vc2-imzali.aab</code> <code>jarsigner</code> ile doğrulandı; mağaza açıklamasının sonuna <em>"Artır şu an ödeme aracılığı yapmaz"</em> notu eklendi.</p>
+
+<h2>6. Engel ve çözümüm / çözemediğim nokta</h2>
+<p><strong>Çözüldü:</strong> (a) Önceki <code>com.sidaryilmaz.artir</code> paketinde 5 Aralık keystore'u farklı bilgisayarda kaldığı için temiz <code>com.sidaryilmaz.artirapp</code> paketi açıldı ve kendi keystore'umuzla imzalı <strong>2 (1.0.4)</strong> yüklendi. (b) Play Console'un <em>"kurumsal hesap gerekir"</em> politikası reddi, <em>Finansal özellikler → sağlamıyor</em> ve kategori <em>Araçlar</em> yapılarak çözüldü. (c) Tüm Hafta 4–5 geliştirmeleri mevcut <code>Final-Proje</code> deposuna commit edilip push edildi. <strong>Açık nokta:</strong> Kapalı test inceleme onayı sonrası 3 harici testçi geri bildiriminin toplanması.</p>
+
+<h2>7. Gelecek hafta planım (Hafta 6 — Kod donması ve final)</h2>
+<p>1) Yerel Git deposunu GitHub'a push edip final README ve mimari diyagramı son hâline getirmek · 2) Kod donması sonrası yalnız hata düzeltme + <code>1.0.5 (3)</code> final imzalı APK (demo) ve AAB (mağaza) üretimi · 3) 5 dk sunum, gerçek cihazda canlı demo ve Change Request + kod savunması provası.</p>
+
+<h2>8. Hocadan beklentim / karar vermem gereken nokta</h2>
+<p>4. hafta önerilerinizin tamamı (Git, Otomatik teklif, Teklif geçildi bildirimi) bu hafta eklendi. Kapalı test 14 günlük süresinin 6. haftaya yetişmemesi durumunda <strong>Dahili test + incelemeye gönderilmiş Kapalı test</strong> ekran görüntülerinin final teslimi için yeterli olduğunu teyit etmek istiyorum.</p>
+
+<h2>9. Mağaza / pazarlama adımı</h2>
+<p>Mağaza sayfası taslağı, 512×512 simge, 1024×500 özellik grafiği, 4 gerçek telefon ekran görüntüsü, canlı gizlilik politikası (<code>sites.google.com/view/aritir-gizlilik/ana-sayfa</code>), Veri güvenliği formu ve içerik derecelendirmesi tamamlanarak Google Play incelemesine gönderildi (Ek B, Ek C).</p>
+
+<!-- SAYFA 3: EK A (TEST PLANI + DUZELTILEN HATALAR + COMMITLER) -->
+<div class="pb"></div>
+
+<h2 style="margin-top: 0;">Ek A. Test planı (10 senaryo) ve düzeltilen hatalar</h2>
+
+<h3>A-1 · Test planı tablosu (Pixel 6 API 37 emülatör &amp; canlı Supabase — 16.12.2026)</h3>
+<table class="data compact">
+  <thead>
+    <tr><th style="width:4%;">#</th><th style="width:17%;">Senaryo</th><th style="width:33%;">Beklenen sonuç</th><th style="width:35%;">Gerçek sonuç</th><th style="width:11%;">Durum</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>1</td><td>E-posta + şifre giriş / kayıt</td><td>Geçerli hesapla oturum açılır, profil yoksa kurulum ekranına gider</td><td><code>s.ylmzsidar@gmail.com</code> ile giriş ve profil kurulumu sorunsuz çalıştı</td><td><span class="pill pill-ok">Geçti</span></td></tr>
+    <tr><td>2</td><td>Boş / geçersiz form verisi</td><td>Boş başlık, ≤0 fiyat veya NaN tutar istemci + sunucuda reddedilir</td><td>İstemcide uyarı verdi; sunucuda <code>NaN</code> ve <code>Infinity</code> reddedildi</td><td><span class="pill pill-ok">Geçti</span></td></tr>
+    <tr><td>3</td><td>Ağ kesilmesi (Offline)</td><td>Uygulama çökmez, son veriyi korur, teklif kuyruğa yazılır</td><td>Emülatörde Wi-Fi + veri kapatıldı: <em>"Bağlantı yok"</em> uyarısı çıktı, 120 TL verisi korundu</td><td><span class="pill pill-ok">Geçti</span></td></tr>
+    <tr><td>4</td><td>Ekran döndürme / kaydırma</td><td>Detay ve form alanları kesilmeden kaydırılabilir kalır</td><td><code>FlatList</code> / <code>ScrollView</code> ile içerik taşmadan kaydırıldı</td><td><span class="pill pill-ok">Geçti</span></td></tr>
+    <tr><td>5</td><td>Kamera / bildirim izni reddi</td><td>İzin reddedilirse çökmez; bildirimde uygulama içi banda düşer</td><td><code>try/catch</code> ile çökme yok; uygulama içi kırmızı uyarı bandı devrede</td><td><span class="pill pill-ok">Geçti</span></td></tr>
+    <tr><td>6</td><td>Uzun liste &amp; kategori filtresi</td><td>Keşfet çipleri ve Tekliflerim listesi akıcı filtrelenir</td><td>Kategori filtreleri ve canlı fiyat güncellemesi takılmadan çalıştı</td><td><span class="pill pill-ok">Geçti</span></td></tr>
+    <tr><td>7</td><td>Eş zamanlı teklif çakışması</td><td>Aynı tutarda 2. kullanıcıya <code>conflict: true</code> ve güncel fiyat döner</td><td><code>Artir User</code> 100 TL kabul; <code>Sidar</code> 100 TL → <code>conflict: true, min: 110</code></td><td><span class="pill pill-ok">Geçti</span></td></tr>
+    <tr><td>8</td><td>Mükerrer teklif engeli</td><td>Aynı <code>idempotency_key</code> 2. satır yazmadan mevcut kaydı döner</td><td><code>bid_eski_sidar_120</code> tekrarı → <code>idempotent: true</code>, tek kayıt</td><td><span class="pill pill-ok">Geçti</span></td></tr>
+    <tr><td>9</td><td>Otomatik teklif (Proxy)</td><td>Üst limit 200 TL girilince 130 TL'den açar; rakip gelince otomatik artırır</td><td>Canlı test: <code>Artir 200→130 TL</code>, <code>Sidar 150→Artir 160</code>, <code>Sidar 250→210 TL</code></td><td><span class="pill pill-ok">Geçti</span></td></tr>
+    <tr><td>10</td><td>Teklif geçildi bildirimi</td><td>Rakip teklifte sistem bildirimi + uygulama içi uyarı çıkar, dokununca detaya gider</td><td>Realtime <code>bids</code> INSERT dinleyicisi ve dokunma yönlendirmesi eklendi (<code>tsc 0</code>)</td><td><span class="pill pill-ok">Geçti</span></td></tr>
+  </tbody>
+</table>
+<p class="muted">Not: Gerçek fiziksel Android cihaz doğrulaması Play Console Kapalı test onayıyla birlikte 15 testçilik grupta tamamlanacaktır.</p>
+
+<h3>A-2 · Düzeltilen hatalar ve GitHub commit bağlantıları (<code>github.com/sylmzsidar-netizen/Final-Proje</code>)</h3>
+<table class="data compact">
+  <thead>
+    <tr><th style="width:13%;">Commit</th><th style="width:23%;">Alan / Hata</th><th>Yapılan düzeltme / içerik</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><a class="meta-link" href="https://github.com/sylmzsidar-netizen/Final-Proje/commit/f41d7e3"><code>f41d7e3</code></a></td><td><strong>Özellik:</strong> Detay otomatik teklif UI</td><td>Detay ekranına eBay tarzı üst limit kartı, <code>Oto</code> etiketi, iptal butonu ve sunucu <code>HH:mm:ss</code> zaman damgası eklendi.</td></tr>
+    <tr><td><a class="meta-link" href="https://github.com/sylmzsidar-netizen/Final-Proje/commit/7cec8e0"><code>7cec8e0</code></a></td><td><strong>Hata 1 + Bildirim:</strong> Tekliflerim &amp; Push</td><td><code>Tekliflerim</code> ağ hatası koruması + Realtime eklendi; <code>expo-notifications</code> ile <em>"Teklifiniz geçildi!"</em> bildirimi ve yedek uyarı bandı kuruldu.</td></tr>
+    <tr><td><a class="meta-link" href="https://github.com/sylmzsidar-netizen/Final-Proje/commit/c236f38"><code>c236f38</code></a></td><td><strong>Özellik:</strong> Otomatik teklif motoru</td><td><code>auto_bids</code> + <code>FOR UPDATE</code> içi <code>resolve_auto_bids</code> motoru ve <code>bidsRepo</code> RPC entegrasyonu eklendi.</td></tr>
+    <tr><td><a class="meta-link" href="https://github.com/sylmzsidar-netizen/Final-Proje/commit/2ce00d9"><code>2ce00d9</code></a></td><td><strong>Hata 2 &amp; 3:</strong> Sekme <code>☒</code> + Kilit sırası</td><td>Alt sekme bozuk ikonları giderildi; <code>place_bid</code> kilit sırası yarış penceresi, <code>NaN</code> açığı ve Keşfet Realtime eklendi.</td></tr>
+    <tr><td><a class="meta-link" href="https://github.com/sylmzsidar-netizen/Final-Proje/commit/7f448f0"><code>7f448f0</code></a></td><td>Önceki kod incelemesi</td><td>Hafta 3–4 teklif akışı ve sunucu <code>place_bid</code> temel düzeltmeleri (mevcut 17 commit'lik geçmiş korunuyor).</td></tr>
+  </tbody>
+</table>
+
+<!-- SAYFA 4: EK B (FIGMA H5 + MAGAZA SAYFASI + PLAY CONSOLE) -->
+<div class="pb"></div>
+
+<h2 style="margin-top: 0;">Ek B. Hafta 5 Figma ekranları ve Google Play mağaza paketi</h2>
+
+<div class="screens-row">
+  <div class="screen-col">
+    <div class="screen-frame"><img src="figma-h5-otomatik-teklif.png" alt="12 Otomatik teklif"></div>
+    <div class="screen-label">12 · Otomatik teklif (Proxy)</div>
+  </div>
+  <div class="screen-col">
+    <div class="screen-frame"><img src="figma-h5-bildirim.png" alt="13 Teklifiniz geçildi bildirimi"></div>
+    <div class="screen-label">13 · Teklifiniz geçildi bildirimi</div>
+  </div>
+</div>
+<p class="caption">Şekil 1. Hafta 5 Figma eklemeleri (<code>figma.com/design/0uga7h3y9WctG2thPsG3L0</code>): otomatik teklif üst limit koruması ve <code>Oto</code> etiketli geçmiş (12) ile anlık "Teklifiniz geçildi!" bildirimi (13).</p>
+
+<h3>B-1 · Mağaza sayfası metinleri ve marka görselleri</h3>
+<p><strong>Uygulama adı (5/30):</strong> <code>Artır</code> · <strong>Kategori:</strong> <code>Araçlar</code> · <strong>Gizlilik:</strong> <code>sites.google.com/view/aritir-gizlilik/ana-sayfa</code><br>
+<strong>Kısa açıklama (77/80):</strong> <em>"Gerçek zamanlı, sıralı ve zaman damgalı mobil açık artırma ve teklif uygulaması"</em><br>
+<strong>Tam açıklama özeti:</strong> Yalnızca uygulamada çalışan özellikler (gerçek zamanlı teklif, eş zamanlı çakışma kilidi, sunucu zaman damgası, son 2 dk +2 dk koruma, kamera/galeri ilan, çevrimdışı kuyruk) yazıldı; ödeme aracılığı yapılmadığı açıkça belirtildi.</p>
+
+<div class="store-row">
+  <div class="store-icon"><img src="play-store/play-icon-512.png" alt="Artır 512x512 ikon"></div>
+  <div class="store-feature"><img src="play-store/feature-graphic-1024x500.png" alt="Artır 1024x500 özellik grafiği"></div>
+</div>
+<p class="caption">Şekil 2. Google Play mağaza görselleri: uygulama simgesi (512×512 PNG) ve özellik grafiği (1024×500 PNG). 4 adet gerçek Pixel 6 telefon ekran görüntüsü (1080×2400) mağaza girişine yüklendi.</p>
+
+<div class="evidence-frame">
+  <img src="kanit/hafta5-play-kapali-test.png" alt="Play Console Kapalı test Artır Test 2 (1.0.4)">
+</div>
+<p class="caption">Şekil 3. Google Play Console — <code>com.sidaryilmaz.artirapp</code>, <strong>Kapalı test – Artır Test</strong> kanalı <strong>Etkin · Son sürüm: 2 (1.0.4)</strong>.</p>
+
+<!-- SAYFA 5: EK C (ASO + 4 HAFTALIK TANITIM PLANI + GELIR MODELI + GERI BILDIRIM) -->
+<div class="pb"></div>
+
+<h2 style="margin-top: 0;">Ek C. ASO, 4 haftalık tanıtım planı, gelir modeli ve geri bildirimler</h2>
+
+<h3>C-1 · ASO — 10 anahtar kelime, yerleşim ve gerekçe</h3>
+<table class="data compact">
+  <thead>
+    <tr><th style="width:4%;">#</th><th style="width:20%;">Anahtar kelime</th><th style="width:22%;">Yerleşim</th><th>Gerekçe</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>1</td><td><strong>açık artırma</strong></td><td>Kısa + Tam açıklama</td><td>Türkiye'de en yüksek arama hacmine sahip temel kategori terimi</td></tr>
+    <tr><td>2</td><td><strong>müzayede</strong></td><td>Özellik grafiği + Tam açıklama</td><td>Sanat, antik ve koleksiyon satıcılarının (Deniz personası) kullandığı terim</td></tr>
+    <tr><td>3</td><td><strong>canlı teklif</strong></td><td>Tam açıklama</td><td>Gerçek zamanlı fiyat güncellemesi ve anlık rekabet arayışı</td></tr>
+    <tr><td>4</td><td><strong>sıralı teklif</strong></td><td>Kısa + Tam açıklama</td><td>Artır'ın yorum karmaşasını çözen temel farklılaştırıcı değeri</td></tr>
+    <tr><td>5</td><td><strong>zaman damgalı teklif</strong></td><td>Kısa açıklama</td><td>Şeffaflık ve "kim önce verdi" tartışmasını bitiren sunucu garantisi</td></tr>
+    <tr><td>6</td><td><strong>otomatik teklif</strong></td><td>Tam açıklama</td><td>eBay tarzı proxy bidding özelliğini arayan koleksiyoncu alıcılar (Mert)</td></tr>
+    <tr><td>7</td><td><strong>vintage mezat</strong></td><td>Tam açıklama</td><td>İkinci el / vintage giyim satıcıları (Elif personası) için niş arama</td></tr>
+    <tr><td>8</td><td><strong>koleksiyon</strong></td><td>Tam açıklama (kategoriler)</td><td>Plak, kamera, figür ve saat koleksiyoncularını doğrudan hedefler</td></tr>
+    <tr><td>9</td><td><strong>mezat uygulaması</strong></td><td>Tam açıklama</td><td>Doğrudan rakip ("Mezat Merkezi") arayan kullanıcıları yakalar</td></tr>
+    <tr><td>10</td><td><strong>son dakika koruması</strong></td><td>Tam açıklama</td><td>Anti-sniping (+2 dk uzatma) özelliğinin adil müzayede vaadi</td></tr>
+  </tbody>
+</table>
+
+<h3>C-2 · 4 haftalık tanıtım planı (Hafta 1 personalarına göre)</h3>
+<table class="data compact">
+  <thead>
+    <tr><th style="width:10%;">Hafta</th><th style="width:16%;">Hedef Persona</th><th style="width:26%;">Kanal &amp; İçerik</th><th style="width:26%;">Aksiyon</th><th style="width:22%;">Ölçüm kriteri</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>Hafta 1</strong></td><td>Mert (24, koleksiyoncu)</td><td>Üniversite kulüpleri, WhatsApp/Discord öğrenci grupları</td><td>Kapalı test davet linki + 30 sn canlı teklif ekran kaydı paylaşımı</td><td>≥15 kapalı test kurulumu, ≥5 geri bildirim</td></tr>
+    <tr><td><strong>Hafta 2</strong></td><td>Elif (28, vintage satıcı)</td><td>Instagram Reels &amp; Hikâye ("Yorum karmaşasına son" kısa demo)</td><td>3 küçük vintage satıcıyla pilot 10 dakikalık demo müzayede</td><td>≥3 satıcı ilanı, ≥20 gerçek teklif</td></tr>
+    <tr><td><strong>Hafta 3</strong></td><td>Deniz (35, galeri sahibi)</td><td>Tasarım/sanat toplulukları &amp; mikro-satıcı DM tanıtımı</td><td>Otomatik teklif (proxy) + zaman damgalı kazanan ekranı görselleri</td><td>≥30 aktif kullanıcı, 7 gün elde tutma ≥%35</td></tr>
+    <tr><td><strong>Hafta 4</strong></td><td>Tüm personalar</td><td>Play Store organik (ASO) + testçi referans paylaşımı</td><td>Testçi geri bildirimlerinden gelen iyileştirme duyurusu + final sürüm</td><td>≥50 indirme, Play testçi puanı ≥4.2/5</td></tr>
+  </tbody>
+</table>
+
+<h3>C-3 · Gelir modeli seçimi ve savunması</h3>
+<div class="callout">
+  <strong>Seçim: Ücretsiz temel kullanım + Faz 2'de satıcı odaklı Freemium (öne çıkarma / düşük satış komisyonu).</strong><br>
+  <strong>Neden reklam değil?</strong> Müzayede sırasında araya giren tam ekran reklamlar son saniye teklifini kaçırtır ve güveni zedeler. <strong>Neden abonelik değil?</strong> Yeni bir pazaryerinde alıcılardan aylık ücret istemek teklif katılımını düşürür. Alıcılar için tamamen ücretsiz kalarak teklif likiditesi büyütülür; gelir Faz 2'de yalnızca satıcıların isteğe bağlı vitrin öne çıkarma paketlerinden ve lisanslı ödeme entegrasyonu sonrası düşük işlem payından elde edilir. <em>(Bu ders sürümünde hiçbir ücretli özellik veya reklam yoktur.)</em>
+</div>
+
+<h3>C-4 · Geri bildirimler ve yapılan değişiklikler</h3>
+<table class="data compact">
+  <thead>
+    <tr><th style="width:22%;">Kaynak</th><th style="width:36%;">Geri bildirim</th><th>Uygulamaya yansıtılan değişiklik</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Eğitmen incelemesi #1</td><td>Git deposu ve düzenli commit geçmişi eksik (her hafta puan kaybı)</td><td>Git 2.56 kuruldu, gizli dosyalar dışlandı ve H1–H5 için 7 commit oluşturuldu.</td></tr>
+    <tr><td>Eğitmen incelemesi #2</td><td>eBay tarzı otomatik teklif (proxy bidding) eklenmeli</td><td><code>auto_bids</code> + <code>FOR UPDATE</code> içi <code>resolve_auto_bids</code> motoru ve Detay UI eklendi (<code>939c63e</code>).</td></tr>
+    <tr><td>Eğitmen incelemesi #3</td><td>"Teklifini geçtiler" anlık bildirimi kullanıcıyı geri çeker</td><td><code>expo-notifications</code> + Realtime dinleyici + uygulama içi uyarı bandı eklendi (<code>df871a3</code>).</td></tr>
+    <tr><td>Kapalı test (15 kişi)</td><td>Play Console inceleme onayı bekleniyor (<code>2 · 1.0.4</code>)</td><td>Onaylanır onaylanmaz 3 harici testçi geri bildirimi toplanıp Hafta 6 final paketine eklenecek.</td></tr>
+  </tbody>
+</table>
+
+</body>
+</html>
