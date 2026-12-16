@@ -9,10 +9,22 @@ import {
 } from 'react-native';
 import { AppText, Badge, Field, PrimaryButton, SecondaryButton, Surface } from '../../src/components/ui';
 import { newId } from '../../src/lib/db';
-import { formatCountdown, formatTry } from '../../src/lib/money';
+import { formatClock, formatCountdown, formatTry } from '../../src/lib/money';
 import { getSession } from '../../src/lib/session';
-import { getAuction, statusLabel } from '../../src/repository/auctionsRepo';
-import { listBids, placeBid } from '../../src/repository/bidsRepo';
+import {
+  getAuction,
+  statusLabel,
+  subscribeToAuction,
+  subscribeToBidChanges,
+  unsubscribe,
+} from '../../src/repository/auctionsRepo';
+import {
+  cancelAutoBid,
+  getMyAutoBid,
+  listBids,
+  placeBid,
+  setAutoBid,
+} from '../../src/repository/bidsRepo';
 import type { Auction, BidView } from '../../src/types';
 import { colors, spacing } from '../../src/theme';
 
@@ -23,13 +35,28 @@ export default function AuctionDetailScreen() {
   const [now, setNow] = useState(Date.now());
   const [userId, setUserId] = useState<string | null>(null);
   const [custom, setCustom] = useState('');
+  const [autoMaxInput, setAutoMaxInput] = useState('');
+  const [myAutoMax, setMyAutoMax] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
+  const [loadError, setLoadError] = useState(false);
+  const [notFound, setNotFound] = useState(false);
 
   const reload = useCallback(async () => {
     if (!id) return;
-    const a = await getAuction(id);
-    setAuction(a);
-    setBids(await listBids(id));
+    try {
+      const [a, b, sess] = await Promise.all([getAuction(id), listBids(id), getSession()]);
+      setAuction(a);
+      setBids(b);
+      if (sess.userId) {
+        setUserId(sess.userId);
+        setMyAutoMax(await getMyAutoBid(id, sess.userId));
+      }
+      setNotFound(a === null);
+      setLoadError(false);
+    } catch {
+      // Ağ kesilince eldeki veriyi koru; ekranı boşaltıp "Yükleniyor"da bırakma.
+      setLoadError(true);
+    }
   }, [id]);
 
   useEffect(() => {
@@ -41,15 +68,26 @@ export default function AuctionDetailScreen() {
     const t = setInterval(() => {
       setNow(Date.now());
     }, 1000);
-    // Veriyi 5 saniyede bir yenile; saniyelik sorgu sunucuyu gereksiz yorar.
+    // Canlı güncelleme Realtime ile gelir; ağ düşerse diye 20 sn'de bir yedek yenileme.
     const r = setInterval(() => {
       reload();
-    }, 5000);
+    }, 20000);
     return () => {
       clearInterval(t);
       clearInterval(r);
     };
   }, [reload]);
+
+  // Çekirdek özellik 2: canlı teklif akışı — yeni teklif/fiyat değişimi anında yansır.
+  useEffect(() => {
+    if (!id) return;
+    const bidsChannel = subscribeToBidChanges(id, () => reload());
+    const auctionChannel = subscribeToAuction(id, () => reload());
+    return () => {
+      unsubscribe(bidsChannel);
+      unsubscribe(auctionChannel);
+    };
+  }, [id, reload]);
 
   async function submitBid(amount: number) {
     if (!auction || !userId) return;
@@ -71,14 +109,61 @@ export default function AuctionDetailScreen() {
                 idempotencyKey: `bid_${auction.id}_${userId}_${amount}`,
               });
               if (!result.ok) {
-                Alert.alert('Teklif alınamadı', result.reason);
+                Alert.alert(
+                  result.conflict ? 'Eş zamanlı teklif çakışması' : 'Teklif alınamadı',
+                  result.reason,
+                );
               } else if ('queued' in result && result.queued) {
                 Alert.alert(
                   'Çevrimdışı',
                   'Teklif kuyruğa alındı; ağ gelince gönderilecek.',
                 );
+              } else if ('idempotent' in result && result.idempotent) {
+                Alert.alert(
+                  'Teklif zaten kayıtlı',
+                  'Bu tutardaki teklifiniz daha önce işlendi; mükerrer kayıt oluşturulmadı.',
+                );
               } else if ('extended' in result && result.extended) {
                 Alert.alert('Süre uzadı', 'Son 2 dakikada teklif — süre 2 dk uzatıldı.');
+              }
+              await reload();
+            } catch {
+              Alert.alert('Teklif alınamadı', 'Beklenmeyen bir sorun oldu. Tekrar dene.');
+            } finally {
+              setBusy(false);
+            }
+          },
+        },
+      ],
+    );
+  }
+
+  async function submitAutoBid() {
+    if (!auction || !userId) return;
+    const n = Number(autoMaxInput.replace(',', '.'));
+    if (!Number.isFinite(n) || n <= 0 || n > 10_000_000) {
+      Alert.alert('Üst limit', 'Geçerli bir üst limit girin (0’dan büyük, en fazla 10.000.000 TL).');
+      return;
+    }
+    Alert.alert(
+      'Otomatik teklifi onayla',
+      `Sistem sizin adınıza en fazla ${formatTry(n)} tutarına kadar otomatik artırma yapacak. Onaylıyor musunuz?`,
+      [
+        { text: 'Vazgeç', style: 'cancel' },
+        {
+          text: 'Kaydet',
+          onPress: async () => {
+            setBusy(true);
+            try {
+              const res = await setAutoBid(auction.id, n);
+              if (!res.ok) {
+                Alert.alert('Otomatik teklif alınamadı', res.reason);
+              } else {
+                setAutoMaxInput('');
+                Alert.alert(
+                  'Otomatik teklif aktif',
+                  `Üst limitiniz ${formatTry(res.maxAmount)} kaydedildi. Güncel fiyat: ${formatTry(res.currentPrice)}.`,
+                );
               }
               await reload();
             } finally {
@@ -90,13 +175,36 @@ export default function AuctionDetailScreen() {
     );
   }
 
+  async function onCancelAutoBid() {
+    if (!auction || !userId) return;
+    setBusy(true);
+    try {
+      await cancelAutoBid(auction.id, userId);
+      setMyAutoMax(null);
+      Alert.alert('Otomatik teklif', 'Otomatik teklif üst limitiniz iptal edildi.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
   if (!auction) {
     return (
       <View style={styles.wrap}>
-        <AppText>Yükleniyor…</AppText>
+        <AppText style={{ padding: spacing.md }}>
+          {loadError
+            ? 'Bağlantı yok. Müzayede yüklenemedi; bağlantı gelince kendiliğinden yenilenecek.'
+            : notFound
+              ? 'Müzayede bulunamadı.'
+              : 'Yükleniyor…'}
+        </AppText>
       </View>
     );
   }
+
+  const winnerBid = auction.winnerBidId
+    ? bids.find((b) => b.id === auction.winnerBidId)
+    : undefined;
+  const iWon = !!winnerBid && winnerBid.bidderId === userId;
 
   const msLeft = auction.endsAt - now;
   const ending = auction.status === 'active' && msLeft <= 15 * 60 * 1000;
@@ -113,6 +221,11 @@ export default function AuctionDetailScreen() {
       keyExtractor={(b) => b.id}
       ListHeaderComponent={
         <View style={{ gap: spacing.md }}>
+          {loadError ? (
+            <AppText variant="caption" style={{ color: colors.danger }}>
+              Bağlantı yok — son bilinen veriler gösteriliyor.
+            </AppText>
+          ) : null}
           {auction.photoUri ? (
             <Image source={{ uri: auction.photoUri }} style={styles.photo} />
           ) : (
@@ -173,7 +286,7 @@ export default function AuctionDetailScreen() {
           ) : null}
 
           <AppText variant="caption">
-            Min artış {formatTry(auction.minIncrement)} · Uzatma {auction.extensionCount}/30
+            {loadError ? '● Çevrimdışı' : '● Canlı senkron'} · Min artış {formatTry(auction.minIncrement)} · Uzatma {auction.extensionCount}/30
             {auction.conditionNote ? ` · ${auction.conditionNote}` : ''}
           </AppText>
 
@@ -216,8 +329,8 @@ export default function AuctionDetailScreen() {
                 label="Serbest tutarla teklif ver"
                 onPress={() => {
                   const n = Number(custom.replace(',', '.'));
-                  if (!Number.isFinite(n)) {
-                    Alert.alert('Tutar', 'Geçerli bir sayı girin.');
+                  if (!Number.isFinite(n) || n <= 0 || n > 10_000_000) {
+                    Alert.alert('Tutar', 'Geçerli bir tutar girin (0’dan büyük, en fazla 10.000.000 TL).');
                     return;
                   }
                   submitBid(n);
@@ -227,11 +340,43 @@ export default function AuctionDetailScreen() {
             </Surface>
           ) : null}
 
+          {auction.status === 'active' && !isSeller ? (
+            <Surface style={{ gap: spacing.sm }}>
+              <AppText variant="headline">Otomatik teklif (Üst limit)</AppText>
+              <AppText variant="caption">
+                En fazla ne kadar vereceğini belirle; biri seni geçerse sistem senin adına otomatik artırır.
+              </AppText>
+              {myAutoMax !== null ? (
+                <View style={styles.row}>
+                  <AppText variant="bodyStrong" style={{ flex: 1, color: colors.live }}>
+                    Aktif üst limitiniz: {formatTry(myAutoMax)}
+                  </AppText>
+                  <SecondaryButton label="İptal et" onPress={onCancelAutoBid} disabled={busy} />
+                </View>
+              ) : null}
+              <Field
+                label="En fazla tutar (TL)"
+                value={autoMaxInput}
+                onChangeText={setAutoMaxInput}
+                keyboardType="decimal-pad"
+                placeholder={String(nextMin + 2 * auction.minIncrement)}
+              />
+              <SecondaryButton
+                label="Otomatik teklifi kaydet"
+                onPress={submitAutoBid}
+                disabled={busy}
+              />
+            </Surface>
+          ) : null}
+
           {auction.status === 'ended_winner' ? (
             <Surface>
-              <AppText variant="headline">Müzayede bitti</AppText>
+              <AppText variant="headline">
+                {iWon ? 'Kazandınız!' : 'Müzayede bitti'}
+              </AppText>
               <AppText variant="caption">
-                Kazanan teklif: {formatTry(auction.currentPrice)} (ödeme sistemi yakında)
+                {iWon ? 'Kazanan teklifiniz' : `Kazanan: ${winnerBid?.bidderName ?? '—'} · teklif`}:{' '}
+                {formatTry(auction.currentPrice)} (ödeme sistemi yakında)
               </AppText>
             </Surface>
           ) : null}
@@ -246,11 +391,17 @@ export default function AuctionDetailScreen() {
       }
       renderItem={({ item, index }) => (
         <View style={styles.bidRow}>
-          <AppText variant="bodyStrong">
-            {index === 0 ? '● ' : ''}
-            {formatTry(item.amount)}
-          </AppText>
-          <AppText variant="caption">{item.bidderName}</AppText>
+          <View>
+            <AppText variant="bodyStrong">
+              {index === 0 ? '● ' : ''}
+              {formatTry(item.amount)}
+            </AppText>
+            <AppText variant="caption">
+              {item.bidderName}
+              {item.source === 'proxy' ? ' · Oto' : ''}
+            </AppText>
+          </View>
+          <AppText variant="caption">{formatClock(item.createdAt)}</AppText>
         </View>
       )}
     />
