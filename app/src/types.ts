@@ -54,7 +54,7 @@ export type Bid = {
   auctionId: string;
   bidderId: string;
   amount: number;
-  source: 'app' | 'pending_flush';
+  source: 'app' | 'pending_flush' | 'proxy';
   idempotencyKey: string;
   createdAt: number;
 };
