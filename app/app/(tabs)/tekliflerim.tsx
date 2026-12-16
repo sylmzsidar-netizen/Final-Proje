@@ -1,11 +1,15 @@
 import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, View } from 'react-native';
 import { AppText } from '../../src/components/ui';
 import { formatTry } from '../../src/lib/money';
 import { getSession } from '../../src/lib/session';
 import { listMyBids } from '../../src/repository/bidsRepo';
-import { statusLabel } from '../../src/repository/auctionsRepo';
+import {
+  statusLabel,
+  subscribeToAuctionChanges,
+  unsubscribe,
+} from '../../src/repository/auctionsRepo';
 import type { AuctionStatus } from '../../src/types';
 import { colors, radii, spacing } from '../../src/theme';
 
@@ -22,12 +26,18 @@ type Row = {
 
 export default function MyBidsScreen() {
   const [rows, setRows] = useState<Row[]>([]);
+  const [loadError, setLoadError] = useState(false);
 
   const load = useCallback(async () => {
-    const session = await getSession();
-    if (!session.userId) return;
-    const data = await listMyBids(session.userId);
-    setRows(data as Row[]);
+    try {
+      const session = await getSession();
+      if (!session.userId) return;
+      const data = await listMyBids(session.userId);
+      setRows(data as Row[]);
+      setLoadError(false);
+    } catch {
+      setLoadError(true);
+    }
   }, []);
 
   useFocusEffect(
@@ -36,8 +46,18 @@ export default function MyBidsScreen() {
     }, [load]),
   );
 
+  useEffect(() => {
+    const channel = subscribeToAuctionChanges(() => load());
+    return () => unsubscribe(channel);
+  }, [load]);
+
   return (
     <View style={styles.wrap}>
+      {loadError ? (
+        <AppText variant="caption" style={{ color: colors.danger, paddingHorizontal: spacing.md, paddingTop: spacing.sm }}>
+          Bağlantı yok — son bilinen teklifler gösteriliyor.
+        </AppText>
+      ) : null}
       <FlatList
         data={rows}
         keyExtractor={(item) => item.bid_id}

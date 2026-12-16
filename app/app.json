@@ -2,7 +2,7 @@
   "expo": {
     "name": "Artır",
     "slug": "artir",
-    "version": "1.0.0",
+    "version": "1.0.4",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -17,15 +17,16 @@
       }
     },
     "android": {
-      "package": "com.sidaryilmaz.artir",
+      "package": "com.sidaryilmaz.artirapp",
       "versionCode": 1,
       "adaptiveIcon": {
         "backgroundColor": "#EEF1F4",
         "foregroundImage": "./assets/android-icon-foreground.png"
       },
       "permissions": [
-        "CAMERA",
-        "INTERNET"
+        "android.permission.CAMERA",
+        "android.permission.INTERNET",
+        "android.permission.POST_NOTIFICATIONS"
       ],
       "blockedPermissions": [
         "android.permission.READ_MEDIA_IMAGES",
@@ -43,6 +44,7 @@
       "expo-router",
       "expo-font",
       "expo-sqlite",
+      "expo-notifications",
       [
         "expo-image-picker",
         {
@@ -54,6 +56,16 @@
     ],
     "experiments": {
       "typedRoutes": true
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "689e7618-c47d-4b4f-a21b-020093940d45"
+      }
     }
   }
 }
