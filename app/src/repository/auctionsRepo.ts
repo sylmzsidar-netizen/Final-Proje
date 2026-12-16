@@ -52,7 +52,12 @@ export async function getAuction(id: string): Promise<Auction | null> {
     .eq('id', id)
     .single();
 
-  if (error || !data) return null;
+  // PGRST116 = kayıt yok. Diğer hatalar (ağ vb.) "bulunamadı" ile karışmasın diye fırlatılır.
+  if (error) {
+    if (error.code === 'PGRST116') return null;
+    throw error;
+  }
+  if (!data) return null;
 
   const row = data as AuctionRow & { profiles: { full_name: string | null } };
   return {
@@ -81,7 +86,8 @@ export async function listAuctions(filter: 'all' | 'ending' | AuctionCategory = 
 
   const { data, error } = await query;
 
-  if (error || !data) return [];
+  if (error) throw error;
+  if (!data) return [];
 
   return (data as (AuctionRow & { profiles: { full_name: string | null } | null; bids: { count: number }[] })[]).map((r) => ({
     ...mapAuction(r),
@@ -139,7 +145,7 @@ export async function closeExpiredAuctions() {
 }
 
 export async function seedIfEmpty(sellerId: string) {
-  const { data: count } = await supabase.from('auctions').select('id', { count: 'exact', head: true });
+  const { count } = await supabase.from('auctions').select('id', { count: 'exact', head: true });
   if ((count ?? 0) > 0) return;
 
   const samples: Array<{
@@ -192,6 +198,23 @@ export function subscribeToAuctionChanges(callback: (payload: any) => void) {
     .on('postgres_changes', { event: '*', schema: 'public', table: 'auctions' }, callback)
     .subscribe();
   return channel;
+}
+
+/** Realtime: yalnız tek bir müzayedenin satırındaki değişiklikler (fiyat, süre, durum). */
+export function subscribeToAuction(auctionId: string, callback: (payload: any) => void) {
+  const channel = supabase.channel(`auction-${auctionId}`);
+  channel
+    .on(
+      'postgres_changes',
+      { event: 'UPDATE', schema: 'public', table: 'auctions', filter: `id=eq.${auctionId}` },
+      callback,
+    )
+    .subscribe();
+  return channel;
+}
+
+export function unsubscribe(channel: ReturnType<typeof supabase.channel>) {
+  supabase.removeChannel(channel);
 }
 
 /**

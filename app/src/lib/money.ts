@@ -21,3 +21,10 @@ export function formatCountdown(msLeft: number) {
   const pad = (n: number) => n.toString().padStart(2, '0');
   return `${pad(h)}:${pad(m)}:${pad(s)}`;
 }
+
+/** Sunucu zaman damgasını (ms) HH:mm:ss biçiminde gösterir. */
+export function formatClock(ms: number) {
+  const d = new Date(ms);
+  const pad = (n: number) => n.toString().padStart(2, '0');
+  return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+}

@@ -26,9 +26,14 @@ export default function ProfileScreen() {
     setOnline(await isOnline());
     if (u && (await isOnline())) {
       const result = await flushPendingBids(u.id);
-      if (result.flushed > 0) {
+      if (result.flushed > 0 || result.dropped > 0) {
         setPending(await countPendingBids());
-        Alert.alert('Çevrimdışı kuyruk', `${result.flushed} teklif gönderildi.`);
+        const parts: string[] = [];
+        if (result.flushed > 0) parts.push(`${result.flushed} teklif gönderildi.`);
+        if (result.dropped > 0) {
+          parts.push(`${result.dropped} teklif kabul edilmedi: ${result.reasons[0]}`);
+        }
+        Alert.alert('Çevrimdışı kuyruk', parts.join('\n'));
       }
     }
   }, []);
@@ -56,7 +61,10 @@ export default function ProfileScreen() {
       </Surface>
 
       <Surface style={{ gap: spacing.sm, marginTop: spacing.md }}>
-        <AppText variant="headline">Kişisel kısıt</AppText>
+        <AppText variant="headline">Kişisel kısıt · Canlı tutarlılık</AppText>
+        <AppText variant="caption">
+          Gerçek zamanlı teklif (Supabase Realtime) · Eş zamanlı çakışma kilidi (FOR UPDATE) · Sunucu zaman damgası ve mükerrer teklif engeli aktif.
+        </AppText>
         <AppText variant="caption">
           Ağ: {online ? 'Çevrimiçi' : 'Çevrimdışı'} · Bekleyen çevrimdışı teklif: {pending}
         </AppText>

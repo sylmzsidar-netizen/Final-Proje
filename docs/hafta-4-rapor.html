@@ -1,0 +1,762 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Artır · Sidar Yılmaz · Hafta 4</title>
+<style>
+@font-face {
+  font-family: "Source Sans 3";
+  src: url("../design/fonts/SourceSans3.ttf") format("truetype");
+  font-weight: 200 900;
+  font-style: normal;
+}
+
+@page {
+  size: A4;
+  margin: 15mm 16mm 18mm 16mm;
+  @bottom-center {
+    content: "Artır  ·  Sidar Yılmaz  ·  Hafta 4  ·  " counter(page) "/" counter(pages);
+    font-family: "Source Sans 3", "Segoe UI", Arial, sans-serif;
+    font-size: 8.5pt;
+    color: #64748b;
+  }
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-print-color-adjust: exact !important;
+  print-color-adjust: exact !important;
+}
+
+body {
+  font-family: "Source Sans 3", "Segoe UI", Arial, sans-serif;
+  font-size: 9.6pt;
+  color: #1e293b;
+  line-height: 1.45;
+  margin: 0;
+  padding: 0;
+}
+
+/* Header Banner — Hafta 1–3 ile birebir aynı görsel dil */
+.banner {
+  border-radius: 2px;
+  overflow: hidden;
+  margin-bottom: 14px;
+}
+.banner-top {
+  background: #23394d;
+  color: #ffffff;
+  padding: 13px 18px;
+  font-size: 16.5pt;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.banner-top span.sep {
+  opacity: 0.45;
+  font-weight: 400;
+  margin: 0 8px;
+}
+.banner-sub {
+  background: #eaf3f2;
+  color: #334e5c;
+  padding: 7px 18px;
+  font-size: 9.2pt;
+  font-weight: 500;
+}
+
+/* Meta Bilgileri */
+.meta-grid {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 14px;
+}
+.meta-grid td {
+  border: none;
+  padding: 3px 6px 3px 0;
+  font-size: 9.4pt;
+  vertical-align: top;
+}
+.meta-label {
+  color: #64748b;
+  font-weight: 600;
+  width: 78px;
+}
+.meta-val {
+  color: #1e293b;
+  width: 38%;
+}
+.meta-link {
+  color: #1d4e89;
+  text-decoration: none;
+}
+
+/* Başlıklar */
+h2 {
+  font-size: 11.2pt;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 14px 0 5px 0;
+  letter-spacing: -0.005em;
+  page-break-after: avoid;
+}
+h3 {
+  font-size: 9.8pt;
+  font-weight: 700;
+  color: #23394d;
+  margin: 11px 0 4px 0;
+  page-break-after: avoid;
+}
+
+p {
+  margin: 0 0 7px 0;
+  text-align: left;
+}
+.muted {
+  color: #64748b;
+  font-size: 8.6pt;
+}
+.caption {
+  color: #64748b;
+  font-size: 8.4pt;
+  margin-top: 5px;
+  margin-bottom: 10px;
+}
+
+/* Modern Tablolar — Hafta 2 & 3 biçimi */
+table.data {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 5px 0 10px 0;
+  font-size: 8.5pt;
+}
+table.data thead {
+  display: table-header-group;
+}
+table.data tr {
+  page-break-inside: avoid;
+}
+table.data th {
+  background: #23394d;
+  color: #ffffff;
+  font-weight: 600;
+  text-align: left;
+  padding: 6px 8px;
+  border: none;
+}
+table.data td {
+  padding: 6px 8px;
+  border: none;
+  border-bottom: 1px solid #e2e8f0;
+  vertical-align: top;
+  line-height: 1.38;
+}
+table.data tbody tr:nth-child(even) {
+  background: #f8fafc;
+}
+table.data.compact {
+  font-size: 8.1pt;
+  margin: 4px 0 8px 0;
+}
+table.data.compact th,
+table.data.compact td {
+  padding: 4.5px 7px;
+  line-height: 1.32;
+}
+
+/* Durum Etiketleri */
+.pill {
+  display: inline-block;
+  font-size: 7.6pt;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 4px;
+  margin-right: 4px;
+}
+.pill-ok {
+  background: #e6f4ef;
+  color: #0d6e55;
+}
+.pill-no {
+  background: #fdecec;
+  color: #b42318;
+}
+.pill-warn {
+  background: #fef5e7;
+  color: #9a5b13;
+}
+
+/* Satır İçi Kod */
+code {
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 8pt;
+  background: #f1f5f9;
+  color: #0f172a;
+  padding: 1px 4px;
+  border-radius: 3px;
+}
+
+/* Figma Ekran Vitrini */
+.screens-row {
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+  margin: 8px 0 4px 0;
+  page-break-inside: avoid;
+}
+.screen-col {
+  width: 162px;
+  text-align: center;
+}
+.screen-frame {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  overflow: hidden;
+  display: block;
+  width: 100%;
+}
+.screen-frame img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.screen-label {
+  font-size: 8.6pt;
+  font-weight: 700;
+  color: #1e293b;
+  margin-top: 5px;
+}
+
+/* Play Console Kanıt Çerçevesi */
+.evidence-frame {
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #ffffff;
+  margin: 6px 0 4px 0;
+  page-break-inside: avoid;
+}
+.evidence-frame img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* Diyagram Kartı — Hafta 2 Şekil 2 stili */
+.diagram-card {
+  border: 1px solid #d5dfe8;
+  border-radius: 10px;
+  padding: 12px 14px 10px 14px;
+  background: #ffffff;
+  margin: 6px 0 4px 0;
+  page-break-inside: avoid;
+}
+.diagram-title {
+  font-size: 9.3pt;
+  font-weight: 700;
+  color: #0f172a;
+  margin-bottom: 8px;
+}
+
+/* Önce / Sonra Kod Kartları */
+.diff-card {
+  border: 1px solid #dce4ec;
+  border-radius: 8px;
+  overflow: hidden;
+  margin: 5px 0 10px 0;
+  page-break-inside: avoid;
+}
+.diff-grid {
+  display: flex;
+  width: 100%;
+}
+.diff-pane {
+  flex: 1;
+  min-width: 0;
+}
+.diff-pane + .diff-pane {
+  border-left: 1px solid #dce4ec;
+}
+.diff-head {
+  padding: 3.5px 9px;
+  font-size: 7.6pt;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  border-bottom: 1px solid #e2e8f0;
+}
+.diff-head.before {
+  background: #fef2f2;
+  color: #991b1b;
+}
+.diff-head.after {
+  background: #ecfdf5;
+  color: #065f46;
+}
+pre.code {
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 7.4pt;
+  line-height: 1.4;
+  background: #fafcfe;
+  color: #1e293b;
+  margin: 0;
+  padding: 7px 9px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.callout {
+  background: #f4f8f8;
+  border-left: 3px solid #13828a;
+  padding: 7px 11px;
+  border-radius: 0 6px 6px 0;
+  margin: 7px 0 9px 0;
+  font-size: 8.9pt;
+}
+
+.pb {
+  page-break-before: always;
+}
+</style>
+</head>
+<body>
+
+<!-- SAYFA 1 -->
+<div class="banner">
+  <div class="banner-top">Haftalık Rapor<span class="sep">|</span>Hafta 4</div>
+  <div class="banner-sub">Artır — Gerçek zamanlı teklif, eş zamanlı çakışma çözümü, AI kodunu sorgulama ve Play sürümü</div>
+</div>
+
+<table class="meta-grid">
+  <tr>
+    <td class="meta-label">Öğrenci</td>
+    <td class="meta-val">Sidar Yılmaz</td>
+    <td class="meta-label">Numara</td>
+    <td class="meta-val">231903036</td>
+  </tr>
+  <tr>
+    <td class="meta-label">Proje</td>
+    <td class="meta-val">Artır</td>
+    <td class="meta-label">Tarih</td>
+    <td class="meta-val">09.12.2026</td>
+  </tr>
+  <tr>
+    <td class="meta-label">Kişisel kısıt</td>
+    <td class="meta-val" colspan="3"><strong>Gerçek zamanlı teklif + en yüksek teklif tutarlılığı (eş zamanlı çakışma çözümü)</strong></td>
+  </tr>
+  <tr>
+    <td class="meta-label">Depo</td>
+    <td class="meta-val" colspan="3"><span class="meta-link">https://github.com/sylmzsidar-netizen</span></td>
+  </tr>
+</table>
+
+<h2>1. Bu hafta hedefim neydi?</h2>
+<p>Hocanın atadığı kesin kişisel kısıtı (<strong>gerçek zamanlı teklif + en yüksek teklif tutarlılığı / eş zamanlı çakışma çözümü</strong>) hem sunucu hem istemci tarafında sağlamlaştırmak, Çekirdek özellik 2'yi (canlı teklif akışı ve kazanan ekranı) tamamlamak, AI'ın yazdığı kodda en az 3 sorunu bulup düzeltmek ve Play Console sürümünü belgelemek.</p>
+
+<h2>2. Ne tamamladım?</h2>
+<p><strong>Kişisel kısıt ve Çekirdek özellik 2 — canlı teklif + eş zamanlı çakışma kilidi:</strong> 1–3. haftadaki varsayımdan farklı olarak netleşen kişisel kısıt uygulamanın merkezine alındı. Sunucudaki <code>place_bid</code> RPC fonksiyonu (<code>place_bid_concurrency_and_idempotency</code> migration'ı) artık önce müzayede satırını <code>FOR UPDATE</code> ile kilitliyor; böylece iki kişi aynı milisaniyede teklif verse bile işlemler sıraya giriyor, en yüksek fiyat tek doğru değerle güncelleniyor ve sıra <code>clock_timestamp()</code> sunucu zaman damgasıyla kesinleşiyor. Mükerrer teklif kontrolü (<code>idempotency_key</code>) kilit içine taşındı; eş zamanlı çakışmada <code>conflict: true</code> ve güncel fiyat dönüyor. Hem Detay (<code>app/auction/[id].tsx</code>) hem Keşfet (<code>app/(tabs)/index.tsx</code>) ekranı Supabase Realtime ile anlık güncelleniyor; geçmişte her teklif <code>HH:mm:ss</code> sunucu saatiyle listeleniyor.</p>
+<p><strong>AI kodunda 4 sorun, hata yönetimi ve Figma/Play:</strong> AI kodunda <code>NaN</code> doğrulama açığı, kilit dışı mükerrer yarış penceresi, ağ kesilince sonsuz <em>"Yükleniyor…"</em> ekranı ve offline kuyrukta kalıcı red döngüsü düzeltildi (Bölüm 5, Ek B). <code>tsc --noEmit</code> sıfır hata ile geçti. Figma dosyasına <strong>11 Detay · Eş zamanlı çakışma</strong> ekranı eklendi ve zaman damgaları güncellendi (Ek A). Google Play Console'da <strong>Kapalı test – Alpha</strong> kanalında <strong>1.0.3</strong> sürümü oluşturuldu (Ek C).</p>
+
+<h2>3. Bu haftanın zorunlu kanıtları</h2>
+<table class="data">
+  <thead>
+    <tr>
+      <th style="width: 39%;">Kanıt</th>
+      <th>Durum</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Çekirdek özellik 2 ve kişisel kısıt demosu</td>
+      <td><span class="pill pill-ok">Var</span> Pixel 6 emülatöründe canlı Keşfet + sunucu zaman damgalı Detay ekran görüntüleri (Ek D) ve iki gerçek hesapla eş zamanlı çakışma + mükerrer testi (Ek B-4).</td>
+    </tr>
+    <tr>
+      <td>"AI hataları" tablosu (≥3 sorun, önce/sonra)</td>
+      <td><span class="pill pill-ok">Var</span> 4 temel kod/SQL sorunu + emülatörde yakalanan alt sekme <code>☒</code> hatası (Bölüm 5 ve Ek B).</td>
+    </tr>
+    <tr>
+      <td>Hata yönetimi ve offline davranış kanıtı</td>
+      <td><span class="pill pill-ok">Var</span> Pixel 6 emülatöründe Wi-Fi ve mobil veri kapatılarak alınan gerçek <em>"Bağlantı yok — son bilinen veriler gösteriliyor"</em> ve <code>● Çevrimdışı</code> ekran görüntüsü (Ek D-3).</td>
+    </tr>
+    <tr>
+      <td>Play Console güncel sürüm ekran görüntüsü</td>
+      <td><span class="pill pill-ok">Var</span> <strong>Kapalı test – Alpha</strong> kanalında <strong>1.0.3</strong> sürümü (<code>1 sürüm kodu · 5 Ara 16:35</code>) ve 15 testçilik liste (Ek C).</td>
+    </tr>
+    <tr>
+      <td>Hafta içi en az 3 commit bağlantısı</td>
+      <td><span class="pill pill-no">Yok</span> Bu bilgisayarda Git kurulu değil; değişiklikler proje klasöründe hazır, Git kurulumu sonrası itilecek.</td>
+    </tr>
+    <tr>
+      <td>AI günlüğü: en az 6 yeni satır</td>
+      <td><span class="pill pill-ok">Var</span> 10 yeni satır eklendi (Bölüm 4 ve <code>docs/ai-gunlugu.md</code>).</td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- SAYFA 2 -->
+<div class="pb"></div>
+
+<h2 style="margin-top: 0;">4. AI'dan ne istedim, ne aldım, ben ne yaptım?</h2>
+<p class="muted">AI günlüğüne bu hafta eklenen satır sayısı: <strong>10</strong> (önceki haftaların satırları <code>docs/ai-gunlugu.md</code> dosyasında korunuyor).</p>
+
+<table class="data compact">
+  <thead>
+    <tr>
+      <th style="width: 5%;">Hf</th>
+      <th style="width: 11%;">Aşama</th>
+      <th style="width: 21%;">AI'a verilen görev</th>
+      <th style="width: 23%;">AI çıktısı</th>
+      <th style="width: 23%;">Benim yaptığım</th>
+      <th style="width: 17%;">Neden?</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>4</td>
+      <td>Denetim</td>
+      <td>Supabase'i güvenlik açısından tara</td>
+      <td>2 uyarı: <code>SECURITY DEFINER</code> fonksiyonlar açık; sızan parola koruması kapalı</td>
+      <td>Yetkileri sorguladım: <code>anon</code> kapalı, <code>authenticated</code> kasıtlı; parola koruması açık nokta</td>
+      <td>Teklifin tek giriş yolu RPC; ayar panel gerektirir</td>
+    </tr>
+    <tr>
+      <td>4</td>
+      <td>Sunucu</td>
+      <td><code>place_bid</code> sınır değerlerini incele</td>
+      <td><code>NaN</code> tutarı kabul ediyordu (Hata 1)</td>
+      <td><code>NaN</code>, <code>±Infinity</code>, <code>≤0</code> ve <code>&gt;10M</code> reddeden migration uyguladım</td>
+      <td>Müzayede fiyatını bozabilirdi</td>
+    </tr>
+    <tr>
+      <td>4</td>
+      <td>Çakışma</td>
+      <td>Eş zamanlı teklif ve mükerrer kontrolünü incele</td>
+      <td><code>idempotency_key</code> kontrolü <code>FOR UPDATE</code> kilidinden önceydi (Hata 2)</td>
+      <td>Kilidi başa aldım, kilit içi mükerrer kontrolü + <code>conflict</code> yanıtı ve indeks ekledim</td>
+      <td>Kişisel kısıt: eş zamanlı çakışma ve mükerrer engeli</td>
+    </tr>
+    <tr>
+      <td>4</td>
+      <td>Ekran</td>
+      <td>Detay ve Keşfet'i ağ kesilince incele</td>
+      <td>Hatada <code>null</code>/<code>[]</code> dönüyor, ekran kilitleniyordu (Hata 3)</td>
+      <td>Repository hata fırlatır; ekranlar son bilinen veriyi koruyup uyarı gösterir</td>
+      <td>Boş/kilitli ekran önlendi</td>
+    </tr>
+    <tr>
+      <td>4</td>
+      <td>Offline</td>
+      <td>Teklif kuyruğunu incele</td>
+      <td>Reddedilen teklif kuyrukta kalıyor; ağ hatasında teklif kaybolabiliyordu (Hata 4)</td>
+      <td><code>retryable</code> bayrağıyla ağ hatasını kuyruğa, kural reddini bildirimle dışarı aldım</td>
+      <td>Teklif kaybı ve sonsuz döngü</td>
+    </tr>
+    <tr>
+      <td>4</td>
+      <td>Canlı UI</td>
+      <td>Keşfet ve Detay'ı kısıta bağla</td>
+      <td>Keşfet 5 sn polling yapıyordu; geçmişte zaman damgası yoktu</td>
+      <td>Keşfet'e Realtime, Detay'a <code>HH:mm:ss</code> sunucu saati ve çakışma uyarısı ekledim</td>
+      <td>Anlık fiyat ve net kronolojik sıra</td>
+    </tr>
+    <tr>
+      <td>4</td>
+      <td>Tip</td>
+      <td><code>npm run typecheck</code> çalıştır</td>
+      <td><code>seedIfEmpty</code> sayıyı <code>data</code> alanından okuyordu</td>
+      <td><code>{ count }</code> olarak düzelttim</td>
+      <td>Demo veri her seferinde çoğalırdı</td>
+    </tr>
+    <tr>
+      <td>4</td>
+      <td>Doğrulama</td>
+      <td>Serbest tutar girişini kontrol et</td>
+      <td>Yalnız sayı kontrolü vardı; 0 ve negatif geçiyordu</td>
+      <td><code>0 &lt; tutar ≤ 10.000.000</code> kuralı ekledim</td>
+      <td>Anlamsız teklifi istemcide kesmek</td>
+    </tr>
+    <tr>
+      <td>4</td>
+      <td>Tasarım</td>
+      <td>Kısıt durumlarını Figma'ya yansıt</td>
+      <td>Detay ekranında çakışma/offline durumları yoktu</td>
+      <td>Figma'ya 09, 10 ve 11 ekranlarını sunucu zaman damgalarıyla ekledim</td>
+      <td>Kod–tasarım uyumu</td>
+    </tr>
+    <tr>
+      <td>4</td>
+      <td>Emülatör UI</td>
+      <td>Pixel 6'da sekmeleri kontrol et</td>
+      <td>Alt sekme çubuğunda ikon tanımsız olduğu için <code>☒</code> kutusu çıkıyordu</td>
+      <td><code>_layout.tsx</code> içinde <code>tabBarIconStyle: display 'none'</code> ile Figma tasarımına eşitledim</td>
+      <td>Bozuk ikon görünümü</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>5. AI'ın yanlış ya da zayıf çıktısı ve düzeltmem</h2>
+<table class="data compact">
+  <thead>
+    <tr>
+      <th style="width: 4%;">#</th>
+      <th style="width: 22%;">Konum</th>
+      <th style="width: 39%;">Sorun ve neden önemli</th>
+      <th style="width: 35%;">Düzeltme</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>1</strong></td>
+      <td><code>place_bid</code> (SQL RPC)</td>
+      <td><strong>Veri doğrulama / güvenlik.</strong> PostgreSQL'de <code>NaN</code> her sayıdan büyük sayılır; <code>p_amount &lt; floor_amount</code> yanlış döner ve <code>current_price = NaN</code> yazılabilirdi.</td>
+      <td><code>NaN</code>, <code>±Infinity</code>, <code>≤ 0</code>, <code>&gt; 10.000.000</code> ve boş anahtar reddedildi (Supabase testi Ek B-4).</td>
+    </tr>
+    <tr>
+      <td><strong>2</strong></td>
+      <td><code>place_bid</code> kilit sırası (SQL RPC)</td>
+      <td><strong>Eş zamanlılık / yarış durumu.</strong> <code>idempotency_key</code> araması <code>FOR UPDATE</code> kilidinden önceydi; aynı teklif milisaniye farkla iki kez gelirse ikisi de aramayı geçip <code>unique_violation</code> hatasına düşebilirdi.</td>
+      <td><code>SELECT … FOR UPDATE</code> başa alındı; mükerrer kontrolü kilit içine + <code>unique_violation</code> yakalayıcısı ve <code>conflict</code> yanıtı eklendi.</td>
+    </tr>
+    <tr>
+      <td><strong>3</strong></td>
+      <td><code>auction/[id].tsx</code> + <code>auctionsRepo</code> / <code>bidsRepo</code></td>
+      <td><strong>Hata yönetimi.</strong> Ağ hatasında <code>null</code>/<code>[]</code> döndüğü için anlık kopmada ekran <em>"Yükleniyor…"</em>da kilitleniyor, teklif geçmişi siliniyordu.</td>
+      <td>Repository ağ hatasını fırlatıyor; ekran <code>try/catch</code> ile son bilinen veriyi koruyup <em>"Bağlantı yok"</em> uyarısı gösteriyor.</td>
+    </tr>
+    <tr>
+      <td><strong>4</strong></td>
+      <td><code>bidsRepo.placeBid</code> &amp; <code>flushPendingBids</code></td>
+      <td><strong>Offline davranış.</strong> İstek ağa çıkamadığında teklif kuyruğa düşmüyor, kural gereği reddedilen teklif ise kuyrukta sonsuza dek kalıyordu.</td>
+      <td><code>retryable</code> ayrımı: ağ hatası kuyruğa yazılır; kural reddi kuyruktan çıkarılıp Profil'de nedeni bildirilir.</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="callout">
+  <strong>Çıkarılan ders:</strong> Eş zamanlı çalışan bir müzayede motorunda "çalışıyor" demek yetmez; sınır değerlerini (<code>NaN</code>) ve kilit sırasını (<code>FOR UPDATE</code> öncesi/sonrası) tek tek sorgulamak şart.
+</div>
+
+<!-- SAYFA 3: BOLUM 6-9 + EK A (FIGMA) -->
+<div class="pb"></div>
+
+<h2 style="margin-top: 0;">6. Engel ve çözümüm / çözemediğim nokta</h2>
+<p><strong>Çözüldü:</strong> (a) Kişisel kısıtın netleşmesiyle <code>place_bid</code> kilit sırası yarış penceresi, <code>NaN</code> doğrulaması ve Keşfet Realtime eksikliği giderildi. (b) Pixel 6 emülatöründe alt sekme çubuğundaki <code>☒</code> ikon hatası yakalanıp düzeltildi; canlı teklif, sunucu zaman damgası ve ağ kesilmesi senaryoları emülatörde uçtan uca doğrulandı (Ek D). <strong>Çözülemedi:</strong> Bu bilgisayarda Git kurulu değil (commit bağlantısı yok); Play Console Kapalı test – Alpha kanalındaki <code>Sidar test kullanıcı (15)</code> listesi henüz etkinleştirilmedi.</p>
+
+<h2>7. Gelecek hafta planım</h2>
+<p>1) Gerçek Android cihaz + emülatörle iki hesap üzerinden eş zamanlı teklif çakışması ve 8+ senaryolu test planını çalıştırıp kayıt almak · 2) Git kurulumu sonrası düzenli commit geçmişi ve hata listesi · 3) Play Console'da testçi listesini etkinleştirip mağaza sayfası metinleri, gizlilik politikası bağlantısı ve ASO paketini tamamlamak.</p>
+
+<h2>8. Hocadan beklentim / karar vermem gereken nokta</h2>
+<p>1–3. haftada varsayılan <em>kamera + offline</em> kısıtının, atanan kesin kısıt olan <strong>gerçek zamanlı teklif + eş zamanlı çakışma çözümü</strong> ile güncellenmesinin raporlarda bu şekilde açıklanmasının yeterli olup olmadığını ve Play Console'da <strong>Kapalı test – Alpha (1.0.3)</strong> kanalının iç test yerine kabul edilip edilmeyeceğini teyit etmek istiyorum.</p>
+
+<h2>9. Mağaza / pazarlama adımı</h2>
+<p>Google Play Console'da <strong>Artır</strong> uygulaması için <strong>Kapalı test – Alpha</strong> kanalında <strong>1.0.3</strong> sürümü (<code>1 sürüm kodu</code>) <code>5 Ara 16:35</code> tarihinde kullanıma sunuldu ve 15 kişilik <code>Sidar test kullanıcı</code> e-posta listesi hazırlandı (Ek C).</p>
+
+<h2>Ek A. Ekran tasarımları (Figma — Hafta 4 kısıt ve hata durumları)</h2>
+<p>Aşağıdaki ekranlar Hafta 2'deki <strong>05 Müzayede detayı</strong> ekranından türetilen <strong>Figma tasarımlarıdır</strong> (uygulama ekran görüntüsü değildir). Ana dosya: <span class="meta-link">https://www.figma.com/design/0uga7h3y9WctG2thPsG3L0</span> (Page 1, çerçeveler 09, 10 ve 11).</p>
+
+<div class="screens-row">
+  <div class="screen-col">
+    <div class="screen-frame"><img src="figma-h4-cakisma.png" alt="11 Eş zamanlı çakışma"></div>
+    <div class="screen-label">11 · Eş zamanlı çakışma</div>
+  </div>
+  <div class="screen-col">
+    <div class="screen-frame"><img src="figma-h4-baglanti-yok.png" alt="09 Bağlantı yok"></div>
+    <div class="screen-label">09 · Bağlantı yok</div>
+  </div>
+  <div class="screen-col">
+    <div class="screen-frame"><img src="figma-h4-kazandiniz.png" alt="10 Kazandınız"></div>
+    <div class="screen-label">10 · Kazandınız</div>
+  </div>
+</div>
+<p class="caption">Şekil 1. Kişisel kısıt ve hata yönetimi ekran durumları: eş zamanlı teklif çakışması + canlı senkron + sunucu zaman damgası <code>HH:mm:ss</code> (11), çevrimdışı koruma (09) ve müzayede sonu kazanan bildirimi (10). Koddaki karşılığı: <code>app/auction/[id].tsx</code>.</p>
+
+<!-- SAYFA 4: EK B (CAKISMA DIYAGRAMI + ONCE/SONRA KODU) -->
+<div class="pb"></div>
+
+<h2 style="margin-top: 0;">Ek B. Eş zamanlı çakışma çözümü ve AI hataları (önce / sonra)</h2>
+
+<div class="diagram-card">
+  <div class="diagram-title">Kişisel kısıt: İki kişi aynı anda teklif verirse sunucu kilidi ve Realtime akışı</div>
+  <svg viewBox="0 0 680 232" width="100%" xmlns="http://www.w3.org/2000/svg" style="display:block;font-family:'Source Sans 3','Segoe UI',Arial,sans-serif;">
+    <defs>
+      <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b"/>
+      </marker>
+      <marker id="arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#13828a"/>
+      </marker>
+      <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#b45309"/>
+      </marker>
+    </defs>
+
+    <!-- İki Eş Zamanlı Alıcı -->
+    <rect x="40" y="6" width="245" height="40" rx="7" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+    <text x="162" y="22" text-anchor="middle" font-size="10.8" font-weight="700" fill="#0f172a">Alıcı A · 500 TL (t = 22:14:08.110)</text>
+    <text x="162" y="36" text-anchor="middle" font-size="8.8" fill="#64748b">idempotency_key: bid_a1_uA_500</text>
+
+    <rect x="395" y="6" width="245" height="40" rx="7" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+    <text x="517" y="22" text-anchor="middle" font-size="10.8" font-weight="700" fill="#0f172a">Alıcı B · 500 TL (t = 22:14:08.114)</text>
+    <text x="517" y="36" text-anchor="middle" font-size="8.8" fill="#64748b">idempotency_key: bid_a1_uB_500</text>
+
+    <!-- Oklar kilide -->
+    <path d="M 162 46 L 162 62 L 295 62 L 295 74" fill="none" stroke="#64748b" stroke-width="1.2" marker-end="url(#arr)"/>
+    <path d="M 517 46 L 517 62 L 385 62 L 385 74" fill="none" stroke="#64748b" stroke-width="1.2" marker-end="url(#arr)"/>
+
+    <!-- Orta Kutu: PostgreSQL Satır Kilidi -->
+    <rect x="125" y="76" width="430" height="58" rx="8" fill="#eef6f6" stroke="#13828a" stroke-width="1.4"/>
+    <text x="340" y="94" text-anchor="middle" font-size="11" font-weight="700" fill="#0f4c54">Supabase PostgreSQL · place_bid (SELECT … FOR UPDATE)</text>
+    <text x="340" y="109" text-anchor="middle" font-size="9.1" fill="#1e293b">1) Müzayede satırı kilitlenir → B, A'nın commit'ini bekler</text>
+    <text x="340" y="123" text-anchor="middle" font-size="9.1" fill="#1e293b">2) Kilit içi idempotency_key + NaN kontrolü + clock_timestamp() sunucu saati</text>
+
+    <!-- Sonuç okları -->
+    <path d="M 245 134 L 245 148 L 162 148 L 162 162" fill="none" stroke="#13828a" stroke-width="1.3" marker-end="url(#arr-teal)"/>
+    <path d="M 435 134 L 435 148 L 517 148 L 517 162" fill="none" stroke="#b45309" stroke-width="1.3" marker-end="url(#arr-amber)"/>
+    <text x="195" y="144" text-anchor="middle" font-size="8.7" font-weight="600" fill="#0d6e55">kilidi ilk aldı</text>
+    <text x="485" y="144" text-anchor="middle" font-size="8.7" font-weight="600" fill="#9a5b13">sırayı bekledi</text>
+
+    <!-- Sol Sonuç: Alıcı A Kabul -->
+    <rect x="24" y="164" width="286" height="60" rx="8" fill="#ecfdf5" stroke="#0d6e55" stroke-width="1.2"/>
+    <text x="38" y="182" font-size="10.4" font-weight="700" fill="#065f46">A Kabul · Tek doğru en yüksek fiyat: 500 TL</text>
+    <text x="38" y="197" font-size="9" fill="#1e293b">• bids eklenir + auctions.current_price = 500</text>
+    <text x="38" y="211" font-size="9" fill="#1e293b">• Realtime: Detay &amp; Keşfet anında güncellenir</text>
+
+    <!-- Sağ Sonuç: Alıcı B Çakışma -->
+    <rect x="370" y="164" width="286" height="60" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.2"/>
+    <text x="384" y="182" font-size="10.4" font-weight="700" fill="#92400e">B Red · conflict: true (mükerrer yazılmaz)</text>
+    <text x="384" y="197" font-size="9" fill="#1e293b">• Güncel 500 TL okunur, 500 &lt; 525 → red</text>
+    <text x="384" y="211" font-size="9" fill="#1e293b">• Uyarı: "Güncel 500 TL, min 525 TL" + reload()</text>
+  </svg>
+</div>
+<p class="caption">Şekil 2. Eş zamanlı iki teklifin PostgreSQL satır kilidi (<code>FOR UPDATE</code>) ile sıraya sokulması, mükerrer teklifin önlenmesi ve Supabase Realtime ile tüm ekranlara yayılması.</p>
+
+<h3>B-1 · <code>place_bid</code> — kilit sırası (yarış penceresi) ve <code>NaN</code> doğrulaması</h3>
+<div class="diff-card">
+  <div class="diff-grid">
+    <div class="diff-pane">
+      <div class="diff-head before">ÖNCE (SQL — kilit dışı mükerrer + NaN açığı)</div>
+      <pre class="code">-- 1) Kilit olmadan idempotency kontrolü (yarış!)
+select * into existing from bids
+  where idempotency_key = p_idempotency_key;
+-- 2) Sonra FOR UPDATE kilidi
+select * into a from auctions
+  where id = p_auction_id for update;
+-- 3) NaN &lt; floor_amount → false (kabul!)
+if p_amount is null or p_amount &lt; floor_amount then ...</pre>
+    </div>
+    <div class="diff-pane">
+      <div class="diff-head after">SONRA (SQL — migration: place_bid_concurrency_and_idempotency)</div>
+      <pre class="code">-- 1) NaN, ±Infinity, ≤0, &gt;10M ve boş anahtar red
+if p_amount = 'NaN'::real or p_amount &lt;= 0 ... then return;
+-- 2) Önce müzayede satırını kilitle (FOR UPDATE)
+select * into a from auctions where id = p_auction_id for update;
+-- 3) Kilit içinde idempotency_key kontrolü + unique_violation yakala
+-- 4) Çakışmada conflict: true + current_price + min_required dön</pre>
+    </div>
+  </div>
+</div>
+
+<h3>B-2 · Detay ve Keşfet ekranları — ağ hatası koruması ve canlı senkron</h3>
+<div class="diff-card">
+  <div class="diff-grid">
+    <div class="diff-pane">
+      <div class="diff-head before">ÖNCE (auctionsRepo.ts · [id].tsx · index.tsx)</div>
+      <pre class="code">// getAuction / listAuctions / listBids
+if (error || !data) return null; // veya []
+// [id].tsx: setAuction(null) → "Yükleniyor…" kilidi
+// index.tsx: yalnız 5 sn polling, Realtime yok</pre>
+    </div>
+    <div class="diff-pane">
+      <div class="diff-head after">SONRA (auctionsRepo.ts · [id].tsx · index.tsx)</div>
+      <pre class="code">// Repository: ağ hatasında throw error
+// [id].tsx &amp; index.tsx: try/catch → son veri korunur + uyarı
+// Realtime: subscribeToAuctionChanges + subscribeToBidChanges
+// Teklif satırları: formatClock(item.createdAt) (HH:mm:ss)</pre>
+    </div>
+  </div>
+</div>
+
+<!-- SAYFA 5: B-3, B-4 + EK C (PLAY CONSOLE KANITI) -->
+<div class="pb"></div>
+
+<h3 style="margin-top: 0;">B-3 · Offline kuyruk — ağ hatası ile kural reddinin ayrılması</h3>
+<div class="diff-card">
+  <div class="diff-grid">
+    <div class="diff-pane">
+      <div class="diff-head before">ÖNCE (bidsRepo.ts)</div>
+      <pre class="code">// flushPendingBids
+if (result.ok) flushed += 1;
+else { failed += 1; remaining.push(p); } // reddedilen de kalır!</pre>
+    </div>
+    <div class="diff-pane">
+      <div class="diff-head after">SONRA (bidsRepo.ts)</div>
+      <pre class="code">// flushPendingBids
+if (result.ok) flushed += 1;
+else if (result.retryable) { failed += 1; remaining.push(p); }
+else { dropped += 1; reasons.push(result.reason); }</pre>
+    </div>
+  </div>
+</div>
+
+<h3>B-4 · Canlı eş zamanlı çakışma, mükerrer teklif ve sınır testi (Supabase, 09.12.2026)</h3>
+<table class="data compact">
+  <thead>
+    <tr>
+      <th style="width: 40%;">Gerçek çağrı (<code>Eski Saat</code> müzayedesi &amp; sınırlar)</th>
+      <th>Doğrulanan sunucu yanıtı</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1. <code>Artir User</code> → <code>100 TL</code> (<code>bid_eski_artir_100</code>)</td>
+      <td><span class="pill pill-ok">Kabul</span> <code>ok: true, created_at: 1796846296583</code> (22:58:16.583)</td>
+    </tr>
+    <tr>
+      <td>2. <code>Sidar Ylmaz</code> → <code>100 TL</code> (aynı tutar çakışması)</td>
+      <td><span class="pill pill-warn">Çakışma Reddi</span> <code>conflict: true, current_price: 100, min_required: 110</code></td>
+    </tr>
+    <tr>
+      <td>3. <code>Sidar Ylmaz</code> → <code>120 TL</code> (<code>bid_eski_sidar_120</code>)</td>
+      <td><span class="pill pill-ok">Kabul</span> <code>ok: true, created_at: 1796846296589</code> (+6 ms, güncel fiyat 120 TL)</td>
+    </tr>
+    <tr>
+      <td>4. <code>Sidar Ylmaz</code> → <code>120 TL</code> (aynı anahtar tekrarı)</td>
+      <td><span class="pill pill-ok">Mükerrer Engeli</span> <code>idempotent: true</code> — aynı kayıt döndü, 2. satır yazılmadı</td>
+    </tr>
+    <tr>
+      <td>5. <code>NaN</code>, <code>Infinity</code> ve boş anahtar çağrıları</td>
+      <td><span class="pill pill-ok">Reddedildi</span> <code>"Geçerli bir tutar girin."</code> / <code>"Geçersiz teklif anahtarı."</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>Ek C. Google Play Console güncel sürüm kanıtı</h2>
+<p>Google Play Console üzerinde <strong>Artır</strong> uygulaması için <strong>Kapalı test – Alpha</strong> kanalında <strong>1.0.3</strong> sürümü (<code>1 sürüm kodu · 5 Ara 16:35 tarihinde kullanıma sunuldu</code>) yayınlanmış ve 15 kullanıcılık <code>Sidar test kullanıcı</code> listesi oluşturulmuştur.</p>
+
+<div class="evidence-frame">
+  <img src="kanit/hafta4-play-surumler.png" alt="Play Console Kapalı test Alpha Sürümler 1.0.3">
+</div>
+<p class="caption">Şekil 3. Google Play Console — Artır uygulaması, Kapalı test – Alpha kanalı Sürümler sekmesi (<strong>1.0.3</strong>, 1 sürüm kodu, 5 Ara 16:35).</p>
+
+<div class="pb"></div>
+
+<h2 style="margin-top: 0;">Ek D. Çalışan uygulama kanıtı (Android Studio Pixel 6 emülatörü — 09.12.2026)</h2>
+<p>Aşağıdaki görüntüler Figma tasarımı değil, kendi bilgisayarımdaki <strong>Pixel 6 (API 37)</strong> emülatöründe çalışan canlı <strong>Artır</strong> uygulamasından alınmıştır: Realtime fiyat/teklif senkronu (D-1), <code>HH:mm:ss</code> sunucu zaman damgalı sıralı teklif geçmişi (D-2) ve emülatörde Wi-Fi + mobil veri kapatıldığında ekranın çökmeden son veriyi koruduğu çevrimdışı durum (D-3).</p>
+
+<div class="screens-row">
+  <div class="screen-col" style="width: 172px;">
+    <div class="screen-frame"><img src="kanit/hafta4-emul-kesfet.png" alt="Pixel 6 Keşfet canlı"></div>
+    <div class="screen-label">D-1 · Keşfet (Canlı 120 TL · 2 teklif)</div>
+  </div>
+  <div class="screen-col" style="width: 172px;">
+    <div class="screen-frame"><img src="kanit/hafta4-emul-detay.png" alt="Pixel 6 Detay canlı senkron"></div>
+    <div class="screen-label">D-2 · Detay (● Canlı &amp; 22:58:16)</div>
+  </div>
+  <div class="screen-col" style="width: 172px;">
+    <div class="screen-frame"><img src="kanit/hafta4-emul-offline.png" alt="Pixel 6 Bağlantı yok çevrimdışı"></div>
+    <div class="screen-label">D-3 · Ağ kesildi (● Çevrimdışı)</div>
+  </div>
+</div>
+<p class="caption">Şekil 4. Pixel 6 emülatöründe uçtan uca doğrulama: D-1'de <code>Eski Saat</code> ilanı Realtime ile 120 TL ve 2 teklife güncellendi; D-2'de <code>Sidar Ylmaz</code> (120 TL) ve <code>Artir User</code> (100 TL) teklifleri sunucu zaman damgasıyla (<code>22:58:16</code>) sıralandı; D-3'te ağ kesildiğinde (durum çubuğunda <code>!</code> işareti) uygulama çökmeden <em>"Bağlantı yok — son bilinen veriler gösteriliyor."</em> uyarısını verdi.</p>
+
+</body>
+</html>

@@ -4,7 +4,11 @@ import { FlatList, StyleSheet, View } from 'react-native';
 import { AuctionCard } from '../../src/components/AuctionCard';
 import { AppText, FilterChip } from '../../src/components/ui';
 import { CATEGORIES } from '../../src/data/categories';
-import { listAuctions } from '../../src/repository/auctionsRepo';
+import {
+  listAuctions,
+  subscribeToAuctionChanges,
+  unsubscribe,
+} from '../../src/repository/auctionsRepo';
 import type { AuctionCategory, AuctionWithSeller } from '../../src/types';
 import { colors, spacing } from '../../src/theme';
 
@@ -14,10 +18,17 @@ export default function DiscoverScreen() {
   const [filter, setFilter] = useState<Filter>('all');
   const [items, setItems] = useState<AuctionWithSeller[]>([]);
   const [now, setNow] = useState(Date.now());
+  const [loadError, setLoadError] = useState(false);
 
   const load = useCallback(async () => {
-    const rows = await listAuctions(filter);
-    setItems(rows);
+    try {
+      const rows = await listAuctions(filter);
+      setItems(rows);
+      setLoadError(false);
+    } catch {
+      // Ağ hatasında eldeki liste korunur; uygulama çökmez.
+      setLoadError(true);
+    }
   }, [filter]);
 
   useFocusEffect(
@@ -30,14 +41,20 @@ export default function DiscoverScreen() {
     const t = setInterval(() => {
       setNow(Date.now());
     }, 1000);
-    // Veriyi 5 saniyede bir yenile; saniyelik sorgu sunucuyu gereksiz yorar.
+    // Anlık fiyat değişimi Realtime ile gelir; yedek yenileme 20 sn.
     const r = setInterval(() => {
       load();
-    }, 5000);
+    }, 20000);
     return () => {
       clearInterval(t);
       clearInterval(r);
     };
+  }, [load]);
+
+  // Gerçek zamanlı fiyat ve durum güncellemeleri (Keşfet listesi).
+  useEffect(() => {
+    const channel = subscribeToAuctionChanges(() => load());
+    return () => unsubscribe(channel);
   }, [load]);
 
   return (
@@ -46,15 +63,22 @@ export default function DiscoverScreen() {
         data={items}
         keyExtractor={(item) => item.id}
         ListHeaderComponent={
-          <View style={styles.filters}>
-            {CATEGORIES.map((c) => (
-              <FilterChip
-                key={c.id}
-                label={c.label}
-                selected={filter === c.id}
-                onPress={() => setFilter(c.id)}
-              />
-            ))}
+          <View>
+            {loadError ? (
+              <AppText variant="caption" style={{ color: colors.danger, marginBottom: 8 }}>
+                Bağlantı yok — son bilinen ilanlar gösteriliyor.
+              </AppText>
+            ) : null}
+            <View style={styles.filters}>
+              {CATEGORIES.map((c) => (
+                <FilterChip
+                  key={c.id}
+                  label={c.label}
+                  selected={filter === c.id}
+                  onPress={() => setFilter(c.id)}
+                />
+              ))}
+            </View>
           </View>
         }
         ListEmptyComponent={

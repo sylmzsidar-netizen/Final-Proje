@@ -102,4 +102,10 @@ alter publication supabase_realtime add table public.bids;
 -- * public.place_bid: en az artış, kendi ilanı, süre, son 2 dk +2 dk (en fazla 30), sunucu zaman damgası,
 --   idempotency ve fiyat güncellemesi tek işlemde (müzayede satırı kilitlenir)
 -- * public.close_expired_auctions: süresi biten müzayedeleri kazananla/kazanansız kapatır
+-- * 09.12.2026 (place_bid_concurrency_and_idempotency): FOR UPDATE kilidi idempotency kontrolünden
+--   önce alınır (eş zamanlı mükerrer yarış penceresi kapatıldı), çakışma durumunda conflict=true ve
+--   current_price döner, bids(auction_id, amount desc, created_at asc) sıralama indeksi eklendi.
+-- * 16.12.2026 (add_proxy_bidding): auto_bids tablosu (yalnız kendi üst limitini okur/siler),
+--   set_auto_bid ve resolve_auto_bids RPC'leri eklendi; manuel veya otomatik her teklif sonrası
+--   FOR UPDATE kilidi içinde eBay tarzı otomatik artırma çözülür.
 -- =====================================================================

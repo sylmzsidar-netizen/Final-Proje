@@ -4,6 +4,10 @@ local.properties
 *.iml
 *.jks
 *.keystore
+*.pem
+credentials.json
+app/credentials.json
+app/credentials/
 keystore.properties
 secrets/**
 !secrets/
