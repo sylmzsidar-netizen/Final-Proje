@@ -32,6 +32,8 @@ export async function getUserById(id: string): Promise<User | null> {
 export async function findOrCreateByContact(input: {
   contact: string;
   isEmail: boolean;
+  phone?: string | null;
+  verificationLevel?: 0 | 1 | 2;
 }): Promise<User> {
   const { data: authUser } = await supabase.auth.getUser();
   if (!authUser?.user) throw new Error('Oturum bulunamadı');
@@ -48,7 +50,7 @@ export async function findOrCreateByContact(input: {
     id: authUser.user.id,
     full_name: 'Kullanıcı',
     role: 'buyer',
-    verification_level: 1,
+    verification_level: input.verificationLevel ?? 1,
     trust_score: 100,
     violation_score: 0,
     created_at: Date.now(),
@@ -59,6 +61,9 @@ export async function findOrCreateByContact(input: {
   } else {
     insertRow.phone = input.contact;
   }
+  if (input.phone) {
+    insertRow.phone = input.phone;
+  }
 
   const { data: created, error } = await supabase
     .from('profiles')
@@ -66,7 +71,14 @@ export async function findOrCreateByContact(input: {
     .select(PROFILE_COLUMNS)
     .single();
 
-  if (error || !created) throw new Error('Kullanıcı profil oluşturulamadı');
+  if (error || !created) {
+    if (error?.code === '23505') {
+      throw new Error(
+        'Bu telefon numarası veya e-posta başka bir hesapta zaten kayıtlı (tek kişi = tek hesap).',
+      );
+    }
+    throw new Error('Kullanıcı profil oluşturulamadı');
+  }
 
   return mapProfile(created);
 }

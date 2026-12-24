@@ -2,7 +2,7 @@
   "expo": {
     "name": "Artır",
     "slug": "artir",
-    "version": "1.0.4",
+    "version": "1.0.6",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -18,7 +18,7 @@
     },
     "android": {
       "package": "com.sidaryilmaz.artirapp",
-      "versionCode": 1,
+      "versionCode": 4,
       "adaptiveIcon": {
         "backgroundColor": "#EEF1F4",
         "foregroundImage": "./assets/android-icon-foreground.png"

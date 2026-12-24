@@ -74,6 +74,10 @@ export type Session = {
 
 export type AuctionWithSeller = Auction & {
   sellerName: string;
+  sellerTrustScore?: number;
+  sellerViolationScore?: number;
+  sellerVerificationLevel?: VerificationLevel;
+  sellerCompletedCount?: number;
   bidCount: number;
   highestBidderId: string | null;
 };

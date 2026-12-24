@@ -108,4 +108,7 @@ alter publication supabase_realtime add table public.bids;
 -- * 16.12.2026 (add_proxy_bidding): auto_bids tablosu (yalnız kendi üst limitini okur/siler),
 --   set_auto_bid ve resolve_auto_bids RPC'leri eklendi; manuel veya otomatik her teklif sonrası
 --   FOR UPDATE kilidi içinde eBay tarzı otomatik artırma çözülür.
+-- * 24.12.2026 (trust_safety — bkz. supabase-trust-safety.sql): Tek kişi = tek hesap için
+--   profiles(phone) tekil indeksi, delivery_confirmations (teslim kanıtı + RLS) ve
+--   fraud_reports (sahte ilan / çalıntı fotoğraf ihbarı + RLS) tanımlandı.
 -- =====================================================================
