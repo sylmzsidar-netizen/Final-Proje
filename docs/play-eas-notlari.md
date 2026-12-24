@@ -1,47 +1,61 @@
-# Play Console / EAS imza notları — Artır
+# Play Console / İmza ve Sürüm Notları — Artır
 
-## Paket
+## 1. Uygulama ve İmza Kimliği
 
-- Uygulama adı: Artır  
-- Android paket: `com.sidaryilmaz.artir`  
-- Alias: `artir`  
-- Keystore dosyası: `secrets/artir.keystore` (**Git dışı**)
+| Alan | Değer |
+| --- | --- |
+| **Uygulama Adı** | Artır |
+| **Android Paket Adı** | `com.sidaryilmaz.artirapp` *(eski `com.sidaryilmaz.artir` keystore çakışması nedeniyle yenilendi)* |
+| **Expo / EAS Projesi** | `@sidar_07/artir` (`projectId: 689e7618-c47d-4b4f-a21b-020093940d45`) |
+| **İmza Anahtarı Yedeği** | `credentials/android/keystore.jks` + `credentials.json` **(Git dışında — `.gitignore` ile korunur)** |
+| **Play App Signing** | Aktif (Upload Key ile imzalanır) |
 
-## Fingerprint (üretim keystore)
+### Upload Key Parmak İzi (Aktif Anahtar)
 
-```
-Alias: artir
-SHA1:   6E:A1:E3:33:CB:40:E8:25:A5:76:48:7A:74:A2:32:42:D1:09:09:75
-SHA256: 69:B5:FB:AD:AB:5E:C4:74:83:B4:D8:39:25:D5:E9:07:41:EC:79:12:E4:D5:7F:3C:0C:76:00:7F:7F:B2:2E:54
-```
-
-Şifreler parola yöneticisinde; Git’e yazılmaz. Örnek şablon: `secrets/keystore.properties.example`.
-
-## Keystore üretimi (yedek)
-
-```bash
-keytool -genkeypair -v -storetype PKCS12 -keystore secrets/artir.keystore -alias artir -keyalg RSA -keysize 2048 -validity 10000
+```text
+SHA1:   BD:5D:67:BF:4E:82:79:AB:1D:19:21:EB:F3:24:73:B7:DA:50:EA:ED
+SHA256: 54:47:46:60:0D:88:67:EE:4A:84:41:89:A2:3C:50:6D:B3:2E:32:BB:25:03:47:96:63:6A:D9:76:9B:D1:3F:A3
 ```
 
-## EAS
+> **Güvenlik kuralı:** `.jks`, `.keystore`, `.pem`, `credentials.json`, `keystore.properties` ve `.env` dosyaları asla Git deposuna eklenmez.
 
-`app/eas.json` profili: `preview` → AAB.
+---
 
-```bash
-cd app
-npx eas-cli login
-npx eas build -p android --profile preview
-```
+## 2. Sürüm Geçmişi
 
-## İç test
+| Sürüm | `versionCode` | Çıktılar | Kanal & Durum |
+| --- | --- | --- | --- |
+| `1.0.0` | `1` | İlk prototip AAB (eski paket `com.sidaryilmaz.artir`) | Hafta 3 — Dahili test doğrulaması |
+| `1.0.4` | `2` | `artirapp-1.0.4-vc2-imzali.aab` | Hafta 4–5 — Dahili test & Kapalı test (`Artır Test`), mağaza girişi ve gizlilik politikası ile incelemeye gönderildi |
+| `1.0.5` | `3` | `artirapp-1.0.5-vc3-imzali.aab` + `.apk` | Hafta 6 — `PGRST201` ilişki hatası & cihazlar arası fotoğraf düzeltmesi, `POST_NOTIFICATIONS` manifesti |
+| `1.0.6` | `4` | `artirapp-1.0.6-vc4-imzali.aab` (Play) + `artirapp-1.0.6-vc4-imzali.apk` (Demo) | Hafta 6 (Final) — 4 güven & güvenlik kısıtı (`@alparslan.edu.tr` + OTP, shill bidding cihaz+sunucu kilidi, teslim kanıtı & ihbar, kamuya açık kampüs teslimi + 112) |
 
-1. Play Console’da uygulama kaydı  
-2. İç test kanalına AAB yükle  
-3. Kendine davetiye gönder  
-4. SS: sürüm numarası görünsün → `docs/kanit/hafta3-play-ic-test.png`
+---
 
-## Engel kaydı
+## 3. Yerel İmzalı AAB ve APK Üretimi
 
-Yerel Windows AAB / EAS oturumu bu ortamda tamamlanmadı → keystore + fingerprint + `eas.json` + `docs/kanit/hafta3-play-hazir.png` hazır; iç test SS hesapla tamamlanır.
+1. `app/app.json` içinde `version` ve `android.versionCode` artırılır.
+2. Native Android projesi güncellenir:
+   ```bash
+   npx expo prebuild --platform android --no-install
+   ```
+3. `android/app/build.gradle` `release` imzalama yapılandırması `credentials.json` üzerinden Upload Key'i okur (şifreler kaynak koda yazılmaz).
+4. Tek komutla hem **Play Console AAB** hem de **canlı demo APK** üretilir:
+   ```bash
+   cd android
+   ./gradlew bundleRelease assembleRelease --no-daemon
+   ```
+5. Çıktıların aynı Upload Key (`BD:5D:67:BF:...`) ile imzalandığı doğrulanır:
+   ```bash
+   jarsigner -verify artirapp-1.0.6-vc4-imzali.aab
+   apksigner verify --verbose --print-certs artirapp-1.0.6-vc4-imzali.apk
+   ```
 
-Kanıt: `docs/kanit/hafta3-play-hazir.png` · `hafta3-play-hazir.html`
+---
+
+## 4. Play Console Politika & Beyan Notları
+
+- **Kategori:** `Araçlar`
+- **Finansal özellikler:** `Sağlamıyor` *(uygulama ödeme aracılığı veya emanet işlemi yapmaz)*
+- **İzinler:** Yalnızca `INTERNET`, `CAMERA` ve `POST_NOTIFICATIONS` etkindir; kullanılmayan medya/depolama/ses izinleri `blockedPermissions` (`tools:node="remove"`) ile kaldırılmıştır.
+- **Gizlilik politikası:** `https://sites.google.com/view/aritir-gizlilik/ana-sayfa`

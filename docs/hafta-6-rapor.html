@@ -1,0 +1,591 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Artır · Sidar Yılmaz · Hafta 6 (Final Kapanış Raporu)</title>
+<style>
+@font-face {
+  font-family: "Source Sans 3";
+  src: url("../design/fonts/SourceSans3.ttf") format("truetype");
+  font-weight: 200 900;
+  font-style: normal;
+}
+
+@page {
+  size: A4;
+  margin: 14mm 15mm 17mm 15mm;
+  @bottom-center {
+    content: "Artır  ·  Sidar Yılmaz  ·  Hafta 6  ·  " counter(page) "/" counter(pages);
+    font-family: "Source Sans 3", "Segoe UI", Arial, sans-serif;
+    font-size: 8.5pt;
+    color: #64748b;
+  }
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-print-color-adjust: exact !important;
+  print-color-adjust: exact !important;
+}
+
+body {
+  font-family: "Source Sans 3", "Segoe UI", Arial, sans-serif;
+  font-size: 9.1pt;
+  color: #1e293b;
+  line-height: 1.4;
+  margin: 0;
+  padding: 0;
+}
+
+.banner {
+  border-radius: 2px;
+  overflow: hidden;
+  margin-bottom: 11px;
+}
+.banner-top {
+  background: #23394d;
+  color: #ffffff;
+  padding: 12px 18px;
+  font-size: 16pt;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.banner-top span.sep {
+  opacity: 0.45;
+  font-weight: 400;
+  margin: 0 8px;
+}
+.banner-sub {
+  background: #eaf3f2;
+  color: #334e5c;
+  padding: 6.5px 18px;
+  font-size: 8.9pt;
+  font-weight: 500;
+}
+
+.meta-grid {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 10px;
+}
+.meta-grid td {
+  border: none;
+  padding: 2.5px 6px 2.5px 0;
+  font-size: 8.9pt;
+  vertical-align: top;
+}
+.meta-label {
+  color: #64748b;
+  font-weight: 600;
+  width: 96px;
+}
+.meta-val {
+  color: #1e293b;
+  width: 36%;
+}
+.meta-link {
+  color: #1d4e89;
+  text-decoration: none;
+}
+
+h2 {
+  font-size: 10.6pt;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 11px 0 4.5px 0;
+  letter-spacing: -0.005em;
+  page-break-after: avoid;
+}
+h3 {
+  font-size: 9.3pt;
+  font-weight: 700;
+  color: #23394d;
+  margin: 9px 0 3.5px 0;
+  page-break-after: avoid;
+}
+
+p {
+  margin: 0 0 5.5px 0;
+  text-align: left;
+}
+.muted {
+  color: #64748b;
+  font-size: 8.2pt;
+}
+.caption {
+  color: #64748b;
+  font-size: 8pt;
+  margin-top: 4px;
+  margin-bottom: 7px;
+}
+
+table.data {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 3.5px 0 8px 0;
+  font-size: 8.1pt;
+}
+table.data thead {
+  display: table-header-group;
+}
+table.data tr {
+  page-break-inside: avoid;
+}
+table.data th {
+  background: #23394d;
+  color: #ffffff;
+  font-weight: 600;
+  text-align: left;
+  padding: 5px 7px;
+  border: none;
+}
+table.data td {
+  padding: 4.5px 7px;
+  border: none;
+  border-bottom: 1px solid #e2e8f0;
+  vertical-align: top;
+  line-height: 1.32;
+}
+table.data tbody tr:nth-child(even) {
+  background: #f8fafc;
+}
+table.data.compact {
+  font-size: 7.75pt;
+}
+table.data.compact th,
+table.data.compact td {
+  padding: 3.8px 6px;
+  line-height: 1.28;
+}
+
+.pill {
+  display: inline-block;
+  font-size: 7.2pt;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 4px;
+  margin-right: 3px;
+}
+.pill-ok { background: #e6f4ef; color: #0d6e55; }
+.pill-no { background: #fdecec; color: #b42318; }
+.pill-warn { background: #fef5e7; color: #9a5b13; }
+
+code {
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 7.6pt;
+  background: #f1f5f9;
+  color: #0f172a;
+  padding: 1px 3.5px;
+  border-radius: 3px;
+}
+
+.callout {
+  background: #f4f8f8;
+  border-left: 3px solid #13828a;
+  padding: 7px 11px;
+  border-radius: 0 6px 6px 0;
+  margin: 5px 0 8px 0;
+  font-size: 8.3pt;
+  line-height: 1.38;
+}
+.callout-warn {
+  background: #fef8ee;
+  border-left: 3px solid #b45309;
+  padding: 6.5px 11px;
+  border-radius: 0 6px 6px 0;
+  margin: 5px 0 8px 0;
+  font-size: 8.2pt;
+  line-height: 1.36;
+}
+
+.cards-3 {
+  display: flex;
+  gap: 8px;
+  margin: 4px 0 6px 0;
+  page-break-inside: avoid;
+}
+.card-box {
+  flex: 1;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-top: 3px solid #23394d;
+  border-radius: 4px;
+  padding: 5.5px 8px;
+  font-size: 7.55pt;
+  line-height: 1.28;
+}
+.card-box strong.ct {
+  display: block;
+  color: #23394d;
+  font-size: 8.2pt;
+  margin-bottom: 3px;
+}
+
+.kpi-row {
+  display: flex;
+  gap: 8px;
+  margin: 4px 0 8px 0;
+  page-break-inside: avoid;
+}
+.kpi {
+  flex: 1;
+  background: #eaf3f2;
+  border-radius: 4px;
+  padding: 7px 10px;
+  text-align: center;
+}
+.kpi .num {
+  font-size: 14pt;
+  font-weight: 700;
+  color: #23394d;
+  line-height: 1.1;
+}
+.kpi .lbl {
+  font-size: 7.3pt;
+  color: #334e5c;
+  margin-top: 2px;
+}
+
+.arch-box {
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: #fafcfd;
+  padding: 6px 8px;
+  margin: 4px 0 3px 0;
+  page-break-inside: avoid;
+}
+
+.evidence-frame {
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #ffffff;
+  margin: 5px 0 3px 0;
+  max-height: 195px;
+  page-break-inside: avoid;
+}
+.evidence-frame img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.cr-box {
+  border: 1px dashed #64748b;
+  border-radius: 6px;
+  background: #f8fafc;
+  padding: 8px 11px;
+  margin-top: 6px;
+  font-size: 8pt;
+  page-break-inside: avoid;
+}
+.cr-grid {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 4px;
+}
+.cr-grid td {
+  border-bottom: 1px solid #cbd5e1;
+  padding: 4px 6px;
+  font-size: 7.9pt;
+}
+.cr-label {
+  width: 28%;
+  font-weight: 700;
+  color: #23394d;
+}
+
+.pb { page-break-before: always; }
+</style>
+</head>
+<body>
+
+<!-- SAYFA 1: KAPANIŞ ÖZETİ VE FİNAL TESLİM PAKETİ KONTROL LİSTESİ -->
+<div class="banner">
+  <div class="banner-top">Haftalık Rapor<span class="sep">|</span>Hafta 6 · Final Kapanış</div>
+  <div class="banner-sub">Artır — Kod donması, gerçek cihaz hata düzeltmesi, 4 güven &amp; güvenlik kısıtı, final imzalı 1.0.6 (vc4) ve savunma paketi</div>
+</div>
+
+<table class="meta-grid">
+  <tr>
+    <td class="meta-label">Öğrenci</td>
+    <td class="meta-val">Sidar Yılmaz</td>
+    <td class="meta-label">Numara</td>
+    <td class="meta-val">231903036</td>
+  </tr>
+  <tr>
+    <td class="meta-label">Proje / Paket</td>
+    <td class="meta-val">Artır (<code>com.sidaryilmaz.artirapp</code>)</td>
+    <td class="meta-label">Final Sürüm</td>
+    <td class="meta-val"><strong>1.0.6 (versionCode: 4)</strong> · 24.12.2026</td>
+  </tr>
+  <tr>
+    <td class="meta-label">Kişisel Kısıt</td>
+    <td class="meta-val" colspan="3"><strong>Gerçek zamanlı teklif + en yüksek teklif tutarlılığı (eş zamanlı çakışma çözümü)</strong></td>
+  </tr>
+  <tr>
+    <td class="meta-label">GitHub Deposu</td>
+    <td class="meta-val" colspan="3"><span class="meta-link">https://github.com/sylmzsidar-netizen/Final-Proje</span> · Upload Key SHA-1: <code>BD:5D:67:BF:…:EA:ED</code></td>
+  </tr>
+  <tr>
+    <td class="meta-label">Figma / Gizlilik</td>
+    <td class="meta-val" colspan="3"><span class="meta-link">figma.com/design/0uga7h3y9WctG2thPsG3L0</span> (13 ekran) · <span class="meta-link">sites.google.com/view/aritir-gizlilik/ana-sayfa</span></td>
+  </tr>
+</table>
+
+<div class="kpi-row">
+  <div class="kpi"><div class="num">6 / 6</div><div class="lbl">Haftalık PDF rapor tamamlandı</div></div>
+  <div class="kpi"><div class="num">13</div><div class="lbl">Figma ekranı (<code>01</code>–<code>13</code>)</div></div>
+  <div class="kpi"><div class="num">43</div><div class="lbl">Birikimli AI günlüğü satırı</div></div>
+  <div class="kpi"><div class="num">4</div><div class="lbl">Yeni güven &amp; güvenlik kısıtı</div></div>
+  <div class="kpi"><div class="num">1.0.6</div><div class="lbl">İmzalı APK + AAB (<code>vc4</code>)</div></div>
+</div>
+
+<h2>1. Final teslim paketi kontrol listesi (Öğrenci Kılavuzu Sayfa 1 &amp; 7)</h2>
+<table class="data compact">
+  <thead>
+    <tr><th style="width: 34%;">Zorunlu Teslim Bileşeni</th><th style="width: 10%;">Durum</th><th>Kanıt / Depo Konumu</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Git deposu (haftalık commit geçmişiyle)</td><td><span class="pill pill-ok">✓ Hazır</span></td><td><code>github.com/sylmzsidar-netizen/Final-Proje</code> (<code>main</code> dalı; gizli anahtarlar hariç).</td></tr>
+    <tr><td>README: kurulum, özellikler, kişisel kısıt</td><td><span class="pill pill-ok">✓ Hazır</span></td><td><code>README.md</code> — güncel paket, Supabase mimarisi, 4 güven kısıtı ve kurulum.</td></tr>
+    <tr><td>Mimari diyagram (son hâli)</td><td><span class="pill pill-ok">✓ Hazır</span></td><td><code>docs/mimari-diyagram.md</code> + bu raporun Sayfa 2'sindeki vektör SVG diyagramı.</td></tr>
+    <tr><td>AI günlüğü &amp; "AI hataları" bölümü (≥3 hata)</td><td><span class="pill pill-ok">✓ Hazır</span></td><td><code>docs/ai-gunlugu.md</code> (43 satır, 4 somut AI hatası ve kod düzeltmesi).</td></tr>
+    <tr><td>İmzalı APK (demo) ve AAB (mağaza)</td><td><span class="pill pill-ok">✓ Hazır</span></td><td><code>artirapp-1.0.6-vc4-imzali.apk</code> + <code>artirapp-1.0.6-vc4-imzali.aab</code> (aynı Upload Key).</td></tr>
+    <tr><td>Play Console iç test / kapalı test kanıtı</td><td><span class="pill pill-ok">✓ Hazır</span></td><td><code>docs/kanit/hafta5-play-kapali-test.png</code> (<code>Artır Test</code> kanalı, Sayfa 3).</td></tr>
+    <tr><td>Mağaza sayfası ve pazarlama paketi</td><td><span class="pill pill-ok">✓ Hazır</span></td><td><code>docs/play-store/</code> (512×512 ikon, 1024×500 grafik, metinler, ASO, 4 hf takvim).</td></tr>
+    <tr><td>6 haftalık raporların tamamı</td><td><span class="pill pill-ok">✓ Hazır</span></td><td><code>docs/Hafta-1-Rapor.pdf</code> … <code>docs/Hafta-6-Rapor.pdf</code>.</td></tr>
+  </tbody>
+</table>
+
+<h2>2. Bu hafta ne yaptım? (Kod donması, gerçek cihaz düzeltmesi ve 4 güven kısıtı)</h2>
+<p><strong>Gerçek cihaz hata düzeltmesi (<code>PGRST201</code> &amp; fotoğraf yükleme):</strong> Play Store'dan arkadaşımın telefonunda yapılan gerçek testte, galeriden fotoğraf seçildikten sonra <em>"Müzayedeyi yayınla"</em> butonuna basıldığında hata alındığı bildirildi. Canlı Supabase üzerinde yapılan incelemede, Hafta 5'te eklenen <code>auto_bids</code> tablosunun <code>auctions ↔ profiles</code> arasında ikinci yabancı anahtar ilişkisi oluşturduğu ve PostgREST'in <code>HTTP 300 / PGRST201</code> hatası döndürdüğü tespit edildi. İlişki <code>profiles!auctions_seller_id_fkey</code> olarak açıkça belirtilerek Keşfet, Detay ve yayınlama akışı düzeltildi. Ayrıca yalnızca satıcının telefonunda kalan yerel <code>file://</code> görsel yolu yerine, tüm cihazlarda açılan sıkıştırılmış JPEG / Storage yapısı devreye alındı (<code>src/lib/photos.ts</code>).</p>
+<p><strong>Çevrimdışı açılış ve manifest temizliği:</strong> İnternetsiz açılışta oturumlu kullanıcıyı giriş ekranına atan <code>useAppBootstrap.ts</code> hatası ve <code>profil.tsx</code> ad sıfırlama sorunu giderildi. <code>expo prebuild</code> yenilenerek <code>POST_NOTIFICATIONS</code> izni aktif edildi; kullanılmayan medya/depolama izinleri <code>tools:node="remove"</code> ile kaldırıldı.</p>
+<p><strong>4 kritik güven ve güvenlik kısıtı (Sayfa 3):</strong> <em>Gerçek kişi doğrulama</em> (<code>@alparslan.edu.tr</code> + telefon OTP + tek hesap), <em>Shill bidding koruması</em> (sunucu <code>seller_id</code> + aynı cihazdan 2. hesap engeli), <em>Sahte ilan &amp; teslim güvencesi</em> (satıcı itibar puanı, kamera/galeri sinyali, 6 haneli teslim onay kodu + kanıt fotoğrafı + ihbar) ve <em>Fiziksel güvenlik</em> (4 kamuya açık kampüs teslim noktası, <em>"Buluşma Yerimi Paylaş"</em> ve <strong>112 Acil Durum</strong>) kodlanarak final <strong>1.0.6 (vc4)</strong> APK ve AAB sürümlerine dahil edildi.</p>
+
+<h2>3. Savunma &amp; Change Request hazırlığı</h2>
+<p>Final oturumundaki 5 dk sunum, 5 dk gerçek cihazda imzalı APK demosu, 10 dk kod savunması soru-cevapları ve olası Change Request haritası <code>docs/savunma-hazirlik.md</code> dosyasında toplandı. Uygulama <code>tsc --noEmit</code> kontrolünden <strong>0 hata</strong> ile geçmektedir.</p>
+
+<!-- SAYFA 2: 6 HAFTANIN ÖZETİ, EN BÜYÜK 3 KARAR VE SON MİMARİ DİYAGRAMI -->
+<div class="pb"></div>
+
+<h2 style="margin-top: 0;">4. 6 haftanın 1 sayfalık özeti</h2>
+<table class="data compact">
+  <thead>
+    <tr><th style="width: 9%;">Hafta</th><th style="width: 24%;">Ana Odak</th><th>Somut Çıktı ve Evrim</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>Hafta 1</strong></td><td>Problem, persona, kısıt</td><td>AI'siz kağıt tasarımı, Elif/Mert/Deniz personaları, 20 fikir değerlendirmesi ve <em>Artır</em> marka kararı (Meta markası yok).</td></tr>
+    <tr><td><strong>Hafta 2</strong></td><td>UI/UX ve mimari</td><td>8 ekran Figma wireframe, 2 rakip mağaza incelemesi, 3 mimari karşılaştırması ve ilk Expo Router iskeleti.</td></tr>
+    <tr><td><strong>Hafta 3</strong></td><td>Çekirdek özellik + Play</td><td><code>expo-sqlite</code> prototipinden Supabase PostgreSQL 17'ye geçiş, <code>place_bid</code> RPC, Upload Key ve ilk Play Console iç testi.</td></tr>
+    <tr><td><strong>Hafta 4</strong></td><td>Canlı teklif + AI denetimi</td><td>Supabase Realtime bağlantısı, <code>FOR UPDATE</code> kilidini öne alma, <code>NaN</code> doğrulaması, <code>retryable</code> kuyruk ve 3 emülatör kanıtı.</td></tr>
+    <tr><td><strong>Hafta 5</strong></td><td>Test, proxy, mağaza</td><td>10 senaryolu test planı, eBay tarzı Proxy Bidding, <em>"Teklifiniz geçildi!"</em> bildirimi, gizlilik URL'si, ASO ve Play Kapalı test (<code>1.0.4</code>).</td></tr>
+    <tr><td><strong>Hafta 6</strong></td><td>Donma, güven, final</td><td><code>PGRST201</code> ve fotoğraf düzeltmesi, 4 güven/güvenlik kısıtı, final <code>1.0.6 (vc4)</code> imzalı APK/AAB ve savunma paketi.</td></tr>
+  </tbody>
+</table>
+
+<h3>En büyük 3 mimari / ürün kararı ve gerekçesi</h3>
+<div class="cards-3">
+  <div class="card-box">
+    <strong class="ct">1. SQLite → Supabase PG 17 + FOR UPDATE</strong>
+    Hafta 2–3'te ilk prototip yerel SQLite ile doğrulandı; ancak kesin kısıt (<em>çok cihazlı gerçek zamanlı teklif ve eş zamanlı çakışma çözümü</em>) tek doğru sunucu saati ve satır kilidi gerektirdi. PostgreSQL 17 <code>SELECT … FOR UPDATE</code> ile yarış penceresi deterministik olarak kapatıldı; <code>AsyncStorage</code> çevrimdışı kuyrukla hibrit yapı korundu.
+  </div>
+  <div class="card-box">
+    <strong class="ct">2. Ödeme Aracılığı Yerine 4 Katmanlı Güven</strong>
+    6493 sayılı Kanun / BDDK riskleri ve Play kişisel hesap politikası nedeniyle uygulama içi emanet para tutmaktan kaçınıldı. Bunun yerine güven; <code>@alparslan.edu.tr</code> + telefon OTP, shill bidding engeli, itibar/teslim kanıtı ve kamuya açık kampüs teslimiyle (112 destekli) sağlandı.
+  </div>
+  <div class="card-box">
+    <strong class="ct">3. Kilit İçi Proxy Bid &amp; Açık FK İlişkisi</strong>
+    eBay tarzı otomatik teklif (<code>auto_bids</code>), ayrı bir mikroservis yerine mevcut <code>place_bid</code> satır kilidine (<code>resolve_auto_bids</code>) entegre edilerek tek atomik işlemde tutarlılık sağlandı. <code>PGRST201</code> sonrası tüm JOIN sorguları açık yabancı anahtarla (<code>!auctions_seller_id_fkey</code>) sabitlendi.
+  </div>
+</div>
+
+<h2>5. Son hâliyle sistem mimarisi diyagramı (Sürüm <code>1.0.6</code>)</h2>
+<div class="arch-box">
+  <svg viewBox="0 0 720 310" width="100%" height="238" xmlns="http://www.w3.org/2000/svg" style="display:block;font-family:'Source Sans 3',Arial,sans-serif;">
+    <defs>
+      <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M0 1 L10 5 L0 9 z" fill="#475569"/>
+      </marker>
+    </defs>
+
+    <!-- Katman 1: UI -->
+    <rect x="20" y="10" width="680" height="58" rx="6" fill="#23394d"/>
+    <text x="36" y="29" fill="#eaf3f2" font-size="11" font-weight="700">1. SUNUM KATMANI — Expo Router UI (React Native 0.88 · TypeScript · Source Sans 3)</text>
+    <rect x="36" y="38" width="124" height="22" rx="3" fill="#334e66"/><text x="98" y="53" text-anchor="middle" fill="#fff" font-size="9">Açılış / Auth (OTP)</text>
+    <rect x="170" y="38" width="118" height="22" rx="3" fill="#334e66"/><text x="229" y="53" text-anchor="middle" fill="#fff" font-size="9">Keşfet (Realtime)</text>
+    <rect x="298" y="38" width="128" height="22" rx="3" fill="#334e66"/><text x="362" y="53" text-anchor="middle" fill="#fff" font-size="9">Oluştur (Kamera/Teslim)</text>
+    <rect x="436" y="38" width="108" height="22" rx="3" fill="#334e66"/><text x="490" y="53" text-anchor="middle" fill="#fff" font-size="9">Tekliflerim / Profil</text>
+    <rect x="554" y="38" width="130" height="22" rx="3" fill="#13828a"/><text x="619" y="53" text-anchor="middle" fill="#fff" font-size="9" font-weight="700">auction/[id] (Canlı)</text>
+
+    <line x1="360" y1="68" x2="360" y2="88" stroke="#475569" stroke-width="1.5" marker-end="url(#arr)"/>
+
+    <!-- Katman 2: Hooks / Services -->
+    <rect x="20" y="88" width="680" height="50" rx="6" fill="#eaf3f2" stroke="#13828a" stroke-width="1"/>
+    <text x="36" y="106" fill="#23394d" font-size="10.5" font-weight="700">2. HOOKS, GÜVEN VE CİHAZ SERVİSLERİ (src/hooks · src/lib)</text>
+    <text x="36" y="124" fill="#334e5c" font-size="8.8">useAppBootstrap (offline korumalı)  ·  useOutbidNotifications (Push + uyarı bandı)  ·  trustSafety.ts (OTP, cihaz ID, teslim kodu, 112)  ·  photos.ts</text>
+
+    <line x1="360" y1="138" x2="360" y2="158" stroke="#475569" stroke-width="1.5" marker-end="url(#arr)"/>
+
+    <!-- Katman 3: Repositories -->
+    <rect x="20" y="158" width="680" height="46" rx="6" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1"/>
+    <text x="36" y="176" fill="#23394d" font-size="10.5" font-weight="700">3. REPOSITORY KATMANI (src/repository)</text>
+    <text x="36" y="193" fill="#334155" font-size="8.8">usersRepo (sütun kısıtlı + 23505 tek hesap)   ·   auctionsRepo (açık FK join + itibar + Realtime)   ·   bidsRepo (retryable / conflict / proxy)</text>
+
+    <line x1="185" y1="204" x2="185" y2="226" stroke="#475569" stroke-width="1.5" marker-end="url(#arr)"/>
+    <line x1="510" y1="204" x2="510" y2="226" stroke="#475569" stroke-width="1.5" marker-end="url(#arr)"/>
+
+    <!-- Katman 4A: Yerel -->
+    <rect x="20" y="226" width="295" height="74" rx="6" fill="#ffffff" stroke="#64748b" stroke-width="1.2"/>
+    <text x="34" y="244" fill="#23394d" font-size="10" font-weight="700">4A. YEREL DAYANIKLILIK (AsyncStorage)</text>
+    <text x="34" y="261" fill="#334155" font-size="8.3">• artir_pending_bids (offline teklif + idempotency)</text>
+    <text x="34" y="275" fill="#334155" font-size="8.3">• Supabase Auth kalıcı oturum belirteci</text>
+    <text x="34" y="289" fill="#334155" font-size="8.3">• artir_device_id · verified_phones · teslim · ihbar</text>
+
+    <!-- Katman 4B: Bulut -->
+    <rect x="330" y="226" width="370" height="74" rx="6" fill="#ffffff" stroke="#13828a" stroke-width="1.5"/>
+    <text x="344" y="244" fill="#13828a" font-size="10" font-weight="700">4B. SUPABASE CLOUD (PostgreSQL 17 · RLS · Realtime)</text>
+    <text x="344" y="261" fill="#1e293b" font-size="8.3">• Auth (JWT) + Tablolar: profiles · auctions · bids · auto_bids</text>
+    <text x="344" y="275" fill="#1e293b" font-size="8.3">• RPC: place_bid (FOR UPDATE → idempotency → resolve_auto_bids)</text>
+    <text x="344" y="289" fill="#1e293b" font-size="8.3">• Realtime (WebSocket): auctions + bids anlık yayın  ·  close_expired</text>
+  </svg>
+</div>
+<p class="caption">Şekil 1. Artır final katmanlı mimarisi (<code>1.0.6 / vc4</code>). Doğrudan <code>bids INSERT</code> kapalıdır; tüm fiyat değişiklikleri satır kilitli <code>place_bid</code> RPC'sinden geçer.</p>
+
+<table class="data compact">
+  <thead>
+    <tr><th style="width:26%;">Kişisel Kısıt Katmanı</th><th style="width:30%;">Teknik Mekanizma</th><th>Garanti Edilen Davranış</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>Eş zamanlı çakışma çözümü</strong></td><td><code>SELECT … FOR UPDATE</code> + <code>conflict</code></td><td>İki kişi aynı fiyatı verirse ilki kabul; ikincisi <code>current_price</code> ve <code>min_required</code> ile red.</td></tr>
+    <tr><td><strong>Mükerrer / çift tıklama</strong></td><td>Kilit içi <code>idempotency_key</code></td><td>Çift tıklama veya çevrimdışı kuyruk tekrarı ikinci teklif satırı oluşturmaz.</td></tr>
+    <tr><td><strong>Anlık senkron &amp; bildirim</strong></td><td>Tek kanal <code>subscribeToAuctionLive</code> + <code>expo-notifications</code></td><td>50/50 Realtime olay sıfır kayıpla aktı; 250 ms coalesce ve 3 sn bildirim throttle uygulandı.</td></tr>
+  </tbody>
+</table>
+
+<div class="callout" style="margin-top:4px;padding:5.5px 10px;font-size:7.85pt;line-height:1.3;">
+  <strong>Canlı 50 Realtime Teklif + 10× Paralel Çakışma Testi — <code>10/10 PASS</code> (<code>auction_rt50_my1uufa5</code>):</strong><br>
+  • <strong>50 Realtime Teklif (<code>110→600 TL</code>):</strong> <code>rpcOk=50/50</code> · <code>rtBids=50/50</code> · <code>rtAuctionUpdates=50</code> · <code>dbCount=50</code> · Toplam <code>18.38 sn</code> (RPC ort. <code>368 ms</code>, RT ort. <code>613 ms</code>, P95 <code>825 ms</code>, maks. <code>1565 ms</code>).<br>
+  • <strong>10× Paralel Çakışma (<code>610 TL</code>):</strong> <code>ok=1</code> · <code>conflict=9</code> · <code>dbCount=51</code> · Idempotency, geçersiz tutar (<code>0/-50/99M</code>), shill bidding ve Proxy Bidding (<code>700 TL</code>) tümü geçti.
+</div>
+
+<!-- SAYFA 3: 4 GÜVEN & GÜVENLİK KISITI + PLAY CONSOLE KANITI -->
+<div class="pb"></div>
+
+<h2 style="margin-top: 0;">6. Güven, kimlik doğrulama, shill bidding ve fiziksel güvenlik (4 kısıt)</h2>
+<p>Son hafta değerlendirmesinde gündeme gelen dört kritik güven ve güvenlik riski analiz edilmiş, yalnızca raporda bırakılmayıp doğrudan <strong><code>1.0.6 (vc4)</code></strong> uygulama koduna uygulanmıştır:</p>
+
+<table class="data compact">
+  <thead>
+    <tr>
+      <th style="width:18%;">Risk / Kısıt</th>
+      <th style="width:26%;">Alınmazsa Ne Olur?</th>
+      <th style="width:34%;">Uygulanan Kısıt &amp; Davranış</th>
+      <th style="width:22%;">Kod / Dosya Konumu</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>1. Gerçek kişi doğrulama</strong><br><span class="muted">“Kişi gerçek değilse?”</span></td>
+      <td>Sahte/bot hesapla kendi ilanına teklif verilir (shill bidding); kazanan bot ödemez ve müzayede güveni çöker.</td>
+      <td><strong>Kayıt Ol</strong>'da <code>@alparslan.edu.tr</code> zorunlu + uygulama içi 6 haneli telefon OTP (180 sn / 3 deneme) + tek kişi = tek hesap kilidi (<code>Seviye 2</code>). <em>Mevcut test hesapları Giriş Yap'ta korunur.</em></td>
+      <td><code>app/auth.tsx</code><br><code>src/lib/trustSafety.ts</code><br><code>src/repository/usersRepo.ts</code><br><code>supabase-trust-safety.sql</code></td>
+    </tr>
+    <tr>
+      <td><strong>2. Shill bidding</strong><br><span class="muted">“Satıcı ↔ teklif veren çakışması”</span></td>
+      <td>Satıcı kendi veya ikinci hesabıyla fiyatı yapay şişirir; dürüst alıcı fazla öder ve “adil müzayede” vaadi çöker.</td>
+      <td>Sunucuda <code>place_bid</code> / <code>set_auto_bid</code> içinde <code>seller_id = auth.uid()</code> reddi + cihaz kimliği (<code>dev_*</code>) ile aynı cihazdan 2. hesaptan teklif/otomatik teklif engeli.</td>
+      <td><code>app/auction/[id].tsx</code><br><code>src/lib/trustSafety.ts</code><br><code>supabase-schema.sql</code></td>
+    </tr>
+    <tr>
+      <td><strong>3. Sahte ilan &amp; teslim güvencesi</strong><br><span class="muted">“Dolandırıcılık riski”</span></td>
+      <td>Var olmayan ürün ilanı, çalıntı fotoğraf veya parayı alıp teslim etmeme sorunu çıkar; alıcı mağdur olur.</td>
+      <td>Satıcı itibar puanı &amp; tamamlanan teslim sayısı kartı + <strong>canlı kamera vs galeri uyarı sinyali</strong> + 6 haneli yüz yüze teslim onay kodu / kanıt fotoğrafı + <em>“Sahte ilan / sorun bildir”</em> ihbarı.</td>
+      <td><code>app/(tabs)/olustur.tsx</code><br><code>app/auction/[id].tsx</code><br><code>src/repository/auctionsRepo.ts</code><br><code>supabase-trust-safety.sql</code></td>
+    </tr>
+    <tr>
+      <td><strong>4. Fiziksel güvenlik</strong><br><span class="muted">“Yüz yüze teslim”</span></td>
+      <td>Issız yerde buluşma hırsızlık/taciz riski doğurur; üniversite kapsamında hukuki/yasal sorumluluk oluşur.</td>
+      <td>İlanda zorunlu 4 kamuya açık/kameralı kampüs teslim noktası (<em>Danışma, Kütüphane, Rektörlük, Yemekhane</em>) + <strong>“Buluşma Yerimi Paylaş”</strong> + <strong>“Acil Durum (112)”</strong> butonu.</td>
+      <td><code>app/(tabs)/olustur.tsx</code><br><code>app/auction/[id].tsx</code><br><code>src/lib/trustSafety.ts</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="callout">
+  <strong>“Artır ödeme aracılığı yapmaz” — o zaman güveni ne sağlıyor?</strong><br>
+  Lisanssız para tutmamak (6493/BDDK uyumu) için ödeme aracılığı Faz 2'ye bırakılmıştır. Mevcut sürümde güven şu dört katmanla sağlanır: <strong>(1)</strong> kurumsal kimlik (<code>@alparslan.edu.tr</code>) ve telefon OTP ile tek gerçek kişi hesabı, <strong>(2)</strong> satıcıya ait itibar puanı, ihlal sayısı ve tamamlanan teslim geçmişi, <strong>(3)</strong> canlı kamera/galeri fotoğraf kaynağı sinyali ve yüz yüze kontrolden sonra girilen 6 haneli teslim onay kodu + kanıt fotoğrafı, <strong>(4)</strong> yalnızca kamuya açık, kameralı kampüs noktalarında buluşma ve tek dokunuşla <em>Buluşma Yerimi Paylaş / 112</em> güvencesi.
+</div>
+
+<h2>7. Play Console durumu, imza doğrulaması ve son sürüm kanıtı</h2>
+<div class="evidence-frame">
+  <img src="kanit/hafta5-play-kapali-test.png" alt="Google Play Console Kapalı test Artır Test kanalı">
+</div>
+<p class="caption">Şekil 2. Google Play Console — <code>com.sidaryilmaz.artirapp</code>, <strong>Kapalı test – Artır Test</strong> kanalı <strong>Etkin</strong> (önceki inceleme sürümü <code>2 · 1.0.4</code>). Final <code>artirapp-1.0.6-vc4-imzali.aab</code> aynı Upload Key ile yüklemeye hazırdır.</p>
+
+<table class="data compact">
+  <thead>
+    <tr><th style="width:26%;">Final Üretim Çıktısı</th><th style="width:14%;">Sürüm / Kod</th><th style="width:16%;">Doğrulama</th><th>Upload Key Parmak İzi (Play App Signing uyumlu)</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>artirapp-1.0.6-vc4-imzali.aab</code></td><td><code>1.0.6</code> / <code>vc4</code></td><td><span class="pill pill-ok">jarsigner ✓</span></td><td>SHA-1: <code>BD:5D:67:BF:4E:82:79:AB:1D:19:21:EB:F3:24:73:B7:DA:50:EA:ED</code></td></tr>
+    <tr><td><code>artirapp-1.0.6-vc4-imzali.apk</code></td><td><code>1.0.6</code> / <code>vc4</code></td><td><span class="pill pill-ok">apksigner v2 ✓</span></td><td>SHA-256: <code>54:47:46:60:0D:88:67:EE:4A:84:41:89:A2:3C:50:6D:…:3F:A3</code></td></tr>
+  </tbody>
+</table>
+
+<div class="callout-warn">
+  <strong>Gerçek cihaz testi geri bildirimi &amp; çözüm özeti:</strong> Arkadaşımın Play Store'dan indirip denediği <code>1.0.4</code> sürümünde <em>“galeriden fotoğraf seçildi, yayınlaya basınca hata verdi”</em> bildirimi alındı. Kök neden (<code>auto_bids</code> sonrası <code>PGRST201</code> çift FK hatası + yerel <code>file://</code> görsel yolu) canlı Supabase üzerinde yeniden üretilip düzeltildi ve <code>1.0.6 (vc4)</code> paketine dahil edildi. Keystore ve şifreler Git deposu dışında tutulmaktadır.
+</div>
+
+<!-- SAYFA 4: AI KULLANIM ÖZETİ, ÖZ DEĞERLENDİRME VE CHANGE REQUEST ŞABLONU -->
+<div class="pb"></div>
+
+<h2 style="margin-top: 0;">8. AI kullanım özeti (6 haftalık birikimli değerlendirme)</h2>
+<p>Tüm 6 haftalık kayıt <code>docs/ai-gunlugu.md</code> dosyasında eski satırlar silinmeden tutulmuştur: <strong>toplam 43 satır</strong> (H1: 6 · H2: 6 · H3: 7 · H4: 10 · H5: 6 · H6: 8). <strong>AI'ın en çok yardım ettiği yer:</strong> Tekrarlı UI iskeletleri, PostgreSQL RPC/RLS taslakları, PDF rapor düzeni, Windows/Gradle CMake sorun giderme ve test/ASO kontrol listeleri.</p>
+
+<h3>AI'ın yanlış olduğu ve benim yakalayıp düzelttiğim 4 somut durum</h3>
+<table class="data compact">
+  <thead>
+    <tr><th style="width:4%;">#</th><th style="width:23%;">Hata ve Konum</th><th style="width:36%;">Neden Yanlıştı / Risk</th><th>Benim Düzeltmem</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>1</td><td><strong>Kilit sırası yarış penceresi</strong><br><code>place_bid</code> (H4)</td><td><code>idempotency_key</code> kontrolü <code>FOR UPDATE</code> kilidinden önceydi; eş zamanlı çift tıklamada iki istek yarışabiliyordu.</td><td>Satır kilidini fonksiyonun en başına aldım; çakışmada <code>conflict: true</code> ve güncel fiyat döndüren migration uyguladım (<code>2ce00d9</code>).</td></tr>
+    <tr><td>2</td><td><strong>Geçersiz sayı kabulü</strong><br><code>place_bid</code> (H4)</td><td><code>NaN</code>, <code>±Infinity</code>, <code>≤ 0</code> ve aşırı büyük tutarlar sunucuda reddedilmiyordu; fiyat bozulabilirdi.</td><td><code>place_bid_validate_amount</code> ile <code>0 &lt; tutar ≤ 10.000.000</code> ve sonlu sayı kontrolü eklendi (<code>2ce00d9</code>).</td></tr>
+    <tr><td>3</td><td><strong><code>PGRST201</code> &amp; offline başlatma</strong><br><code>auctionsRepo.ts</code>, <code>useAppBootstrap.ts</code></td><td><code>auto_bids</code> sonrası çift FK yüzünden PostgREST <code>HTTP 300</code> veriyordu; internetsiz açılışta oturumlu kullanıcı çıkış ekranına düşüyordu.</td><td>İlişki <code>profiles!auctions_seller_id_fkey</code> ile sabitlendi; oturum kontrolü kalıcı <code>session.userId</code> üzerine alındı.</td></tr>
+    <tr><td>4</td><td><strong><code>profiles.UPDATE</code> &amp; mağaza metni</strong><br><code>usersRepo.ts</code>, ASO (H5–H6)</td><td>AI yetkisi kapalı <code>phone</code>/<code>verification_level</code> sütunlarına <code>UPDATE</code> önerdi; mağaza taslağına olmayan “emanet ödeme” yazdı.</td><td>Canlı Supabase testiyle <code>42501</code> yakalandı (yalnız <code>INSERT</code> anında yazıldı); mağaza metninden olmayan tüm vaatler çıkarıldı.</td></tr>
+  </tbody>
+</table>
+
+<h3>Hafta 6'da AI günlüğüne eklenen yeni satırlar (özet)</h3>
+<table class="data compact">
+  <thead>
+    <tr><th style="width:15%;">Aşama</th><th style="width:27%;">AI'a Verilen Görev</th><th style="width:31%;">Benim Yaptığım / Doğrulama</th><th style="width:27%;">Neden?</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Kod donması</td><td>Offline açılış ve Profil ekranını denetle</td><td><code>useAppBootstrap</code> ve <code>profil.tsx</code> son veriyi koruyacak şekilde düzeltildi</td><td>İnternetsiz demo kararlılığı</td></tr>
+    <tr><td>Cihaz hatası</td><td>Galeriden fotoğraflı ilan yayınlama hatasını çöz</td><td>Canlı Supabase'te <code>PGRST201</code> yakalandı; açık FK + sıkıştırılmış JPEG/Storage geçildi</td><td>Gerçek cihaz test bulgusu</td></tr>
+    <tr><td>Güven kısıtı</td><td>4 güven kısıtını (OTP, shill, teslim, 112) ekle</td><td><code>42501</code> testi sonrası güvenli veri şeması ve <code>trustSafety.ts</code> yazıldı</td><td>Dolandırıcılık ve güvenlik riski</td></tr>
+    <tr><td>Doküman/İmza</td><td>README, mimari ve <code>1.0.6 vc4</code> APK/AAB üret</td><td><code>AsyncStorage</code> kod-doküman eşlendi; CMake kısa yol ile imzalar doğrulandı</td><td>Savunma ve Play tutarlılığı</td></tr>
+    <tr><td>Yük Testi</td><td>50 Realtime teklif + 10× paralel çakışma testi yap</td><td>Tek birleşik kanal + 250 ms coalesce ile <code>46/50 → 50/50</code> (<code>10/10 PASS</code>, P95 <code>825 ms</code>)</td><td>Canlı ölçek ve sıfır kayıp kanıtı</td></tr>
+  </tbody>
+</table>
+
+<h2>9. “Yeniden yapsaydım neyi farklı yapardım?”</h2>
+<div class="callout">
+  İlk günden doğrudan <strong>Supabase PostgreSQL</strong> ve <strong>Git</strong> ile başlardım; Hafta 2–3'te yerel SQLite prototipinden buluta geçmek ve paket adını (<code>artir → artirapp</code>) değiştirmek gereksiz zaman kaybına yol açtı. Gerçek fiziksel Android cihazda testi ve fotoğraf depolama (Supabase Storage) kurulumunu Hafta 5'e bırakmadan Hafta 3'teki ilk imzalı sürümle birlikte yapardım; böylece <code>PGRST201</code> gibi bir şema değişikliği hatasını arkadaşım değil ben ilk gün yakalardım. Ayrıca kimlik doğrulama, shill bidding ve güvenli teslim kurallarını son haftaya eklemek yerine Hafta 1'deki veri modeline baştan dahil ederdim. Son olarak, her veritabanı migration'ı sonrasında otomatik çalışan küçük bir duman testi (smoke test) script'i yazıp tüm ana ekran sorgularını anında doğrular, hiçbir değişikliği test etmeden bir sonraki sürüme taşımazdım.
+</div>
+
+<h2>10. Change Request sonuç notu şablonu <span class="muted">(final oturumundan sonra 24 saat içinde doldurulacak)</span></h2>
+<div class="cr-box">
+  <table class="cr-grid">
+    <tr><td class="cr-label">Oturum tarihi / Süre</td><td>…… / 12 / 2026 &nbsp;&nbsp;·&nbsp;&nbsp; Verilen süre: …… dk (hedef: 30–40 dk)</td></tr>
+    <tr><td class="cr-label">İstenen Change Request</td><td>&nbsp;</td></tr>
+    <tr><td class="cr-label">Etkilenen dosyalar / fonksiyonlar</td><td>&nbsp;</td></tr>
+    <tr><td class="cr-label">Nasıl uyguladım? (özet + AI kullanımı)</td><td>&nbsp;</td></tr>
+    <tr><td class="cr-label">Test sonucu (<code>tsc</code> + cihaz/emülatör)</td><td>☐ Geçti &nbsp;&nbsp; ☐ Kısmen geçti &nbsp;&nbsp; Not: ………………………………………</td></tr>
+    <tr><td class="cr-label">Commit bağlantısı</td><td><code>github.com/sylmzsidar-netizen/Final-Proje/commit/……………</code></td></tr>
+  </table>
+</div>
+
+</body>
+</html>
