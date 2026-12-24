@@ -1,5 +1,5 @@
 import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, View } from 'react-native';
 import { AppText } from '../../src/components/ui';
 import { formatTry } from '../../src/lib/money';
@@ -27,17 +27,36 @@ type Row = {
 export default function MyBidsScreen() {
   const [rows, setRows] = useState<Row[]>([]);
   const [loadError, setLoadError] = useState(false);
+  const seqRef = useRef(0);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const load = useCallback(async () => {
+    const seq = ++seqRef.current;
     try {
       const session = await getSession();
       if (!session.userId) return;
       const data = await listMyBids(session.userId);
+      if (seq !== seqRef.current) return;
       setRows(data as Row[]);
       setLoadError(false);
     } catch {
+      if (seq !== seqRef.current) return;
       setLoadError(true);
     }
+  }, []);
+
+  const scheduleLoad = useCallback(() => {
+    if (timerRef.current) return;
+    timerRef.current = setTimeout(() => {
+      timerRef.current = null;
+      load();
+    }, 300);
+  }, [load]);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) clearTimeout(timerRef.current);
+    };
   }, []);
 
   useFocusEffect(
@@ -47,9 +66,9 @@ export default function MyBidsScreen() {
   );
 
   useEffect(() => {
-    const channel = subscribeToAuctionChanges(() => load());
+    const channel = subscribeToAuctionChanges(() => scheduleLoad());
     return () => unsubscribe(channel);
-  }, [load]);
+  }, [scheduleLoad]);
 
   return (
     <View style={styles.wrap}>

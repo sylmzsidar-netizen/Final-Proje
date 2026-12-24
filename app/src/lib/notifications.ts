@@ -41,6 +41,7 @@ export async function notifyOutbid(input: {
 }): Promise<void> {
   try {
     await Notifications.scheduleNotificationAsync({
+      identifier: `outbid-${input.auctionId}`,
       content: {
         title: 'Teklifiniz geçildi!',
         body: `${input.title} için güncel fiyat ${formatTry(input.newPrice)}. Yeni teklif vermek için dokunun.`,

@@ -233,7 +233,8 @@ export async function listMyBids(bidderId: string) {
     .eq('bidder_id', bidderId)
     .order('created_at', { ascending: false });
 
-  if (error || !data) return [];
+  if (error) throw error;
+  if (!data) return [];
 
   return (data as any[]).map((r) => ({
     bid_id: r.id,

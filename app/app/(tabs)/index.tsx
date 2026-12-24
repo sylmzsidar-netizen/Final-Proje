@@ -1,5 +1,5 @@
 import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
 import { AuctionCard } from '../../src/components/AuctionCard';
 import { AppText, FilterChip } from '../../src/components/ui';
@@ -19,17 +19,36 @@ export default function DiscoverScreen() {
   const [items, setItems] = useState<AuctionWithSeller[]>([]);
   const [now, setNow] = useState(Date.now());
   const [loadError, setLoadError] = useState(false);
+  const seqRef = useRef(0);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const load = useCallback(async () => {
+    const seq = ++seqRef.current;
     try {
       const rows = await listAuctions(filter);
+      if (seq !== seqRef.current) return;
       setItems(rows);
       setLoadError(false);
     } catch {
+      if (seq !== seqRef.current) return;
       // Ağ hatasında eldeki liste korunur; uygulama çökmez.
       setLoadError(true);
     }
   }, [filter]);
+
+  const scheduleLoad = useCallback(() => {
+    if (timerRef.current) return;
+    timerRef.current = setTimeout(() => {
+      timerRef.current = null;
+      load();
+    }, 300);
+  }, [load]);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) clearTimeout(timerRef.current);
+    };
+  }, []);
 
   useFocusEffect(
     useCallback(() => {
@@ -51,11 +70,11 @@ export default function DiscoverScreen() {
     };
   }, [load]);
 
-  // Gerçek zamanlı fiyat ve durum güncellemeleri (Keşfet listesi).
+  // Gerçek zamanlı fiyat ve durum güncellemeleri (Keşfet listesi — 300 ms birleştirilmiş).
   useEffect(() => {
-    const channel = subscribeToAuctionChanges(() => load());
+    const channel = subscribeToAuctionChanges(() => scheduleLoad());
     return () => unsubscribe(channel);
-  }, [load]);
+  }, [scheduleLoad]);
 
   return (
     <View style={styles.wrap}>

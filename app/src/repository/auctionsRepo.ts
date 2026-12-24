@@ -19,9 +19,12 @@ type AuctionRow = {
   extension_count: number;
   status: string;
   winner_bid_id: string | null;
-  photo_uri: string | null;
+  photo_uri?: string | null;
   created_at: number;
 };
+
+const AUCTION_LIST_COLUMNS =
+  'id, seller_id, title, category, condition_note, description, start_price, current_price, min_increment, reserve_price, starts_at, ends_at, extension_count, status, winner_bid_id, created_at';
 
 function mapAuction(row: AuctionRow): Auction {
   return {
@@ -40,15 +43,37 @@ function mapAuction(row: AuctionRow): Auction {
     extensionCount: row.extension_count,
     status: row.status as AuctionStatus,
     winnerBidId: row.winner_bid_id,
-    photoUri: row.photo_uri,
+    photoUri: row.photo_uri ?? null,
     createdAt: row.created_at,
   };
 }
 
-export async function getAuction(id: string): Promise<Auction | null> {
+type SellerProfileSummary = {
+  full_name?: string | null;
+  trust_score?: number | null;
+  violation_score?: number | null;
+  verification_level?: number | null;
+};
+
+function extractSellerProfile(profiles: unknown): SellerProfileSummary {
+  if (Array.isArray(profiles)) return (profiles[0] as SellerProfileSummary) ?? {};
+  if (profiles && typeof profiles === 'object') return profiles as SellerProfileSummary;
+  return {};
+}
+
+export async function getSellerCompletedCount(sellerId: string): Promise<number> {
+  const { count } = await supabase
+    .from('auctions')
+    .select('id', { count: 'exact', head: true })
+    .eq('seller_id', sellerId)
+    .eq('status', 'ended_winner');
+  return count ?? 0;
+}
+
+export async function getAuction(id: string): Promise<AuctionWithSeller | null> {
   const { data, error } = await supabase
     .from('auctions')
-    .select('*, profiles (full_name)')
+    .select('*, profiles!auctions_seller_id_fkey (full_name, trust_score, violation_score, verification_level)')
     .eq('id', id)
     .single();
 
@@ -59,13 +84,19 @@ export async function getAuction(id: string): Promise<Auction | null> {
   }
   if (!data) return null;
 
-  const row = data as AuctionRow & { profiles: { full_name: string | null } };
+  const row = data as unknown as AuctionRow & { profiles: unknown };
+  const seller = extractSellerProfile(row.profiles);
+  const completedCount = await getSellerCompletedCount(row.seller_id).catch(() => 0);
   return {
     ...mapAuction(row),
-    sellerName: row.profiles?.full_name ?? 'Satıcı',
+    sellerName: seller.full_name ?? 'Satıcı',
+    sellerTrustScore: seller.trust_score ?? 100,
+    sellerViolationScore: seller.violation_score ?? 0,
+    sellerVerificationLevel: (seller.verification_level ?? 1) as AuctionWithSeller['sellerVerificationLevel'],
+    sellerCompletedCount: completedCount,
     bidCount: 0,
     highestBidderId: null,
-  } as AuctionWithSeller;
+  };
 }
 
 export async function listAuctions(filter: 'all' | 'ending' | AuctionCategory = 'all') {
@@ -73,7 +104,7 @@ export async function listAuctions(filter: 'all' | 'ending' | AuctionCategory = 
 
   let query = supabase
     .from('auctions')
-    .select('*, profiles (full_name), bids (count)')
+    .select(`${AUCTION_LIST_COLUMNS}, profiles!auctions_seller_id_fkey (full_name), bids (count)`)
     .in('status', ['active', 'ended_winner', 'ended_unsold', 'payment_pending']);
 
   if (filter === 'ending') {
@@ -89,9 +120,9 @@ export async function listAuctions(filter: 'all' | 'ending' | AuctionCategory = 
   if (error) throw error;
   if (!data) return [];
 
-  return (data as (AuctionRow & { profiles: { full_name: string | null } | null; bids: { count: number }[] })[]).map((r) => ({
+  return (data as unknown as (AuctionRow & { profiles: unknown; bids: { count: number }[] })[]).map((r) => ({
     ...mapAuction(r),
-    sellerName: r.profiles?.full_name ?? 'Satıcı',
+    sellerName: extractSellerProfile(r.profiles).full_name ?? 'Satıcı',
     bidCount: r.bids?.[0]?.count ?? 0,
     highestBidderId: null,
   })) as AuctionWithSeller[];
@@ -134,9 +165,19 @@ export async function createAuction(input: {
     .select()
     .single();
 
-  if (error || !data) throw new Error('Müzayede oluşturulamadı');
+  if (error || !data) {
+    throw new Error(error?.message ? `Müzayede oluşturulamadı (${error.message})` : 'Müzayede oluşturulamadı');
+  }
 
-  return getAuction(id);
+  return (
+    (await getAuction(id).catch(() => null)) ??
+    ({
+      ...mapAuction(data as AuctionRow),
+      sellerName: 'Satıcı',
+      bidCount: 0,
+      highestBidderId: null,
+    } as AuctionWithSeller)
+  );
 }
 
 export async function closeExpiredAuctions() {
@@ -190,26 +231,67 @@ export function statusLabel(status: AuctionStatus) {
 }
 
 /**
- * Realtime: Müzayede değişikliklerini dinle
+ * Realtime: Müzayede değişikliklerini dinle (benzersiz kanal adıyla ekranlar birbirinin kanalını kapatmaz)
  */
-export function subscribeToAuctionChanges(callback: (payload: any) => void) {
-  const channel = supabase.channel('auction-changes');
+export function subscribeToAuctionChanges(
+  callback: (payload: any) => void,
+  onStatus?: (status: string) => void,
+) {
+  const channelName = `auction-changes-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+  const channel = supabase.channel(channelName);
   channel
     .on('postgres_changes', { event: '*', schema: 'public', table: 'auctions' }, callback)
-    .subscribe();
+    .subscribe((status) => onStatus?.(status));
   return channel;
 }
 
 /** Realtime: yalnız tek bir müzayedenin satırındaki değişiklikler (fiyat, süre, durum). */
-export function subscribeToAuction(auctionId: string, callback: (payload: any) => void) {
-  const channel = supabase.channel(`auction-${auctionId}`);
+export function subscribeToAuction(
+  auctionId: string,
+  callback: (payload: any) => void,
+  onStatus?: (status: string) => void,
+) {
+  const channelName = `auction-${auctionId}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+  const channel = supabase.channel(channelName);
   channel
     .on(
       'postgres_changes',
       { event: 'UPDATE', schema: 'public', table: 'auctions', filter: `id=eq.${auctionId}` },
       callback,
     )
-    .subscribe();
+    .subscribe((status) => onStatus?.(status));
+  return channel;
+}
+
+/**
+ * Realtime: Tek bir müzayede için hem teklif INSERT hem fiyat/durum UPDATE olaylarını
+ * TEK birleşik WebSocket kanalında dinler (bağlantı yükünü yarıya indirir).
+ */
+export function subscribeToAuctionLive(
+  auctionId: string,
+  handlers: {
+    onBid?: (payload: any) => void;
+    onAuction?: (payload: any) => void;
+    onStatus?: (status: string) => void;
+  },
+) {
+  const channelName = `auction-live-${auctionId}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+  const channel = supabase.channel(channelName);
+  if (handlers.onBid) {
+    channel.on(
+      'postgres_changes',
+      { event: 'INSERT', schema: 'public', table: 'bids', filter: `auction_id=eq.${auctionId}` },
+      handlers.onBid,
+    );
+  }
+  if (handlers.onAuction) {
+    channel.on(
+      'postgres_changes',
+      { event: 'UPDATE', schema: 'public', table: 'auctions', filter: `id=eq.${auctionId}` },
+      handlers.onAuction,
+    );
+  }
+  channel.subscribe((status) => handlers.onStatus?.(status));
   return channel;
 }
 
@@ -220,14 +302,19 @@ export function unsubscribe(channel: ReturnType<typeof supabase.channel>) {
 /**
  * Realtime: Belirli bir müzayedeye gelen teklifleri dinle
  */
-export function subscribeToBidChanges(auctionId: string, callback: (payload: any) => void) {
-  const channel = supabase.channel(`bid-changes-${auctionId}`);
+export function subscribeToBidChanges(
+  auctionId: string,
+  callback: (payload: any) => void,
+  onStatus?: (status: string) => void,
+) {
+  const channelName = `bid-changes-${auctionId}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+  const channel = supabase.channel(channelName);
   channel
     .on(
       'postgres_changes',
       { event: 'INSERT', schema: 'public', table: 'bids', filter: `auction_id=eq.${auctionId}` },
       callback,
     )
-    .subscribe();
+    .subscribe((status) => onStatus?.(status));
   return channel;
 }

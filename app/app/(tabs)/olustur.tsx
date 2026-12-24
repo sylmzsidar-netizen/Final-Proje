@@ -5,6 +5,14 @@ import { AppText, Field, FilterChip, PrimaryButton, SecondaryButton, Surface } f
 import { CATEGORY_OPTIONS } from '../../src/data/categories';
 import { getSession } from '../../src/lib/session';
 import { pickFromLibrary, takePhoto } from '../../src/lib/photos';
+import {
+  SAFE_PICKUP_POINTS,
+  encodeAuctionTrustMeta,
+  getOrCreateDeviceId,
+  getPickupPoint,
+  type PhotoSource,
+  type PickupPointId,
+} from '../../src/lib/trustSafety';
 import { createAuction } from '../../src/repository/auctionsRepo';
 import type { AuctionCategory } from '../../src/types';
 import { colors, spacing } from '../../src/theme';
@@ -16,17 +24,34 @@ export default function CreateAuctionScreen() {
   const [category, setCategory] = useState<AuctionCategory>('vintage');
   const [note, setNote] = useState('');
   const [photoUri, setPhotoUri] = useState<string | null>(null);
+  const [photoSource, setPhotoSource] = useState<PhotoSource>('none');
+  const [pickupPointId, setPickupPointId] = useState<PickupPointId>('danisma');
   const [busy, setBusy] = useState(false);
 
   async function onCamera() {
-    const uri = await takePhoto();
-    if (uri) setPhotoUri(uri);
-    else Alert.alert('Kamera', 'İzin verilmedi veya iptal edildi.');
+    try {
+      const uri = await takePhoto();
+      if (uri) {
+        setPhotoUri(uri);
+        setPhotoSource('camera');
+      } else {
+        Alert.alert('Kamera', 'İzin verilmedi veya iptal edildi.');
+      }
+    } catch (e) {
+      Alert.alert('Kamera hatası', e instanceof Error ? e.message : 'Fotoğraf çekilemedi.');
+    }
   }
 
   async function onGallery() {
-    const uri = await pickFromLibrary();
-    if (uri) setPhotoUri(uri);
+    try {
+      const uri = await pickFromLibrary();
+      if (uri) {
+        setPhotoUri(uri);
+        setPhotoSource('gallery');
+      }
+    } catch (e) {
+      Alert.alert('Galeri hatası', e instanceof Error ? e.message : 'Fotoğraf seçilemedi.');
+    }
   }
 
   async function onPublish() {
@@ -52,6 +77,12 @@ export default function CreateAuctionScreen() {
         router.replace('/auth');
         return;
       }
+      const sellerDeviceId = await getOrCreateDeviceId();
+      const trustDescription = encodeAuctionTrustMeta({
+        photoSource,
+        pickupPointId,
+        sellerDeviceId,
+      });
       const auction = await createAuction({
         sellerId: session.userId,
         title,
@@ -59,6 +90,7 @@ export default function CreateAuctionScreen() {
         startPrice: price,
         durationMinutes: dur,
         conditionNote: note,
+        description: trustDescription,
         photoUri,
       });
       Alert.alert('Yayınlandı', 'Müzayede yayında. Bağlantıyı Instagram duyurunda paylaşabilirsin.');
@@ -70,10 +102,16 @@ export default function CreateAuctionScreen() {
     }
   }
 
+  const selectedPickup = getPickupPoint(pickupPointId);
+
   return (
-    <ScrollView style={styles.wrap} contentContainerStyle={{ padding: spacing.md, gap: spacing.md }}>
+    <ScrollView
+      style={styles.wrap}
+      contentContainerStyle={{ padding: spacing.md, paddingBottom: 48, gap: spacing.md }}
+      keyboardShouldPersistTaps="handled"
+    >
       <AppText variant="caption">
-        1–10 fotoğraf ürün vizyonunda; MVP’de tek görsel (kamera / galeri — kişisel kısıt).
+        İlan görseli için kamera veya galeriden fotoğraf seçebilirsiniz. Güvenilirlik için canlı kamera çekimi önerilir.
       </AppText>
 
       <Surface style={{ gap: spacing.sm }}>
@@ -92,6 +130,15 @@ export default function CreateAuctionScreen() {
             <SecondaryButton label="Galeri" onPress={onGallery} />
           </View>
         </View>
+        {photoSource === 'camera' ? (
+          <AppText variant="caption" style={{ color: colors.live }}>
+            ● Canlı kamera kanıtı — alıcıya “Kamera ile çekildi” rozeti gösterilecek.
+          </AppText>
+        ) : photoSource === 'gallery' ? (
+          <AppText variant="caption" style={{ color: colors.ending }}>
+            ▲ Galeriden seçildi — çalıntı fotoğraf riskine karşı alıcıya uyarı gösterilecek. Güven için canlı kamera önerilir.
+          </AppText>
+        ) : null}
       </Surface>
 
       <Surface style={{ gap: spacing.md }}>
@@ -107,6 +154,22 @@ export default function CreateAuctionScreen() {
             />
           ))}
         </View>
+
+        <AppText variant="label">Güvenli Kampüs Teslim Noktası</AppText>
+        <View style={styles.chips}>
+          {SAFE_PICKUP_POINTS.map((p) => (
+            <FilterChip
+              key={p.id}
+              label={p.label}
+              selected={pickupPointId === p.id}
+              onPress={() => setPickupPointId(p.id)}
+            />
+          ))}
+        </View>
+        <AppText variant="caption" style={{ color: colors.muted }}>
+          {selectedPickup.detail}
+        </AppText>
+
         <Field
           label="Başlangıç fiyatı (TL)"
           value={startPrice}

@@ -42,7 +42,7 @@ export default function SplashGate() {
     return <Redirect href="/onboarding" />;
   }
 
-  const loggedIn = !needsAuth && !!user;
+  const loggedIn = !needsAuth;
 
   return (
     <View

@@ -20,6 +20,7 @@ export function useOutbidNotifications() {
   const [alert, setAlert] = useState<OutbidAlert | null>(null);
   const myAuctionsRef = useRef<Map<string, string>>(new Map());
   const userIdRef = useRef<string | null>(null);
+  const lastPushRef = useRef<Map<string, number>>(new Map());
 
   useEffect(() => {
     let active = true;
@@ -44,8 +45,9 @@ export function useOutbidNotifications() {
 
     setup();
 
+    const channelName = `outbid-notifications-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
     const channel = supabase
-      .channel('outbid-notifications')
+      .channel(channelName)
       .on(
         'postgres_changes',
         { event: 'INSERT', schema: 'public', table: 'bids' },
@@ -86,7 +88,13 @@ export function useOutbidNotifications() {
             newPrice: row.amount,
           };
           if (active) setAlert(info);
-          await notifyOutbid(info);
+          // 50 ardışık teklifte bildirim tepsisi dolmasın: aynı müzayede için OS bildirimi 3 sn'de bir güncellenir.
+          const lastPush = lastPushRef.current.get(row.auction_id) ?? 0;
+          const nowMs = Date.now();
+          if (nowMs - lastPush >= 3000) {
+            lastPushRef.current.set(row.auction_id, nowMs);
+            await notifyOutbid(info);
+          }
         },
       )
       .subscribe();

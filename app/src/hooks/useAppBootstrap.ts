@@ -49,7 +49,7 @@ export function useAppBootstrap() {
     };
   }, []);
 
-  const needsAuth = !session?.userId || !user;
+  const needsAuth = !session?.userId;
   const needsProfile = !!user && needsOnboarding(user);
 
   return { ready, session, user, needsAuth, needsProfile, error };
